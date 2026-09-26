@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("user")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  attempts Attempt[]
+
+  @@map("users")
+}
+
+model Attempt {
+  id             Int       @id @default(autoincrement())
+  userId         Int?      @map("user_id")
+  testId         Int       @map("test_id")
+  startedAt      DateTime  @default(now()) @map("started_at")
+  expiresAt      DateTime  @map("expires_at")
+  submittedAt    DateTime? @map("submitted_at")
+  score          Int?
+  totalQuestions Int?      @map("total_questions")
+  bandScore      Float?    @map("band_score")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  user    User?           @relation(fields: [userId], references: [id])
+  test    Test            @relation(fields: [testId], references: [id])
+  answers AttemptAnswer[]
+
+  @@index([userId])
+  @@index([testId])
+  @@map("attempts")
+}
+
+model AttemptAnswer {
+  id         Int      @id @default(autoincrement())
+  attemptId  Int      @map("attempt_id")
+  questionId Int      @map("question_id")
+  answer     Json
+  isCorrect  Boolean? @map("is_correct")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  attempt  Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id])
+
+  @@unique([attemptId, questionId])
+  @@index([questionId])
+  @@map("attempt_answers")
+}
+
+model Book {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  tests Test[]
+
+  @@map("books")
+}
+
+model Test {
+  id          Int      @id @default(autoincrement())
+  bookId      Int      @map("book_id")
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  book     Book      @relation(fields: [bookId], references: [id])
+  passages Passage[]
+  attempts Attempt[]
+
+  @@index([bookId])
+  @@map("tests")
+}
+
+model Passage {
+  id        Int      @id @default(autoincrement())
+  testId    Int      @map("test_id")
+  title     String
+  content   String
+  sortOrder Int      @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  test           Test            @relation(fields: [testId], references: [id])
+  questionGroups QuestionGroup[]
+
+  @@index([testId])
+  @@map("passages")
+}
+
+model QuestionGroup {
+  id           Int      @id @default(autoincrement())
+  passageId    Int      @map("passage_id")
+  type         String
+  instructions String
+  questionData Json?    @map("question_data")
+  sortOrder    Int      @map("sort_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  passage  Passage    @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  questions Question[]
+
+  @@index([passageId])
+  @@map("question_groups")
+}
+
+model Question {
+  id              Int      @id @default(autoincrement())
+  questionGroupId Int      @map("question_group_id")
+  questionText    String   @map("question_text")
+  explanation     String?
+  sortOrder       Int      @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  questionData    Json?
+
+  questionGroup QuestionGroup    @relation(fields: [questionGroupId], references: [id], onDelete: Cascade)
+  options       Option[]
+  answers       AttemptAnswer[]
+
+  @@index([questionGroupId])
+  @@map("questions")
+}
+
+model Option {
+  id         Int      @id @default(autoincrement())
+  questionId Int      @map("question_id")
+  label      String
+  optionText String   @map("option_text")
+  isCorrect  Boolean  @map("is_correct")
+  sortOrder  Int      @map("sort_order")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+  @@map("options")
+}
