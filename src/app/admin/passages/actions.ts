@@ -15,12 +15,15 @@ type QuestionInput = {
   id: string;
   questionText: string;
   questionData: {
-    options: MultipleChoiceOptionInput[];
+    options?: MultipleChoiceOptionInput[];
     correctAnswer: string;
   };
 };
 
-function validateQuestions(value: unknown): value is QuestionInput[] {
+function validateQuestions(
+  value: unknown,
+  type: string,
+): value is QuestionInput[] {
   if (!Array.isArray(value) || value.length === 0) {
     return false;
   }
@@ -44,54 +47,77 @@ function validateQuestions(value: unknown): value is QuestionInput[] {
 
     const data = questionData as Record<string, unknown>;
 
-    if (!Array.isArray(data.options)) {
-      return false;
-    }
-
     if (typeof data.correctAnswer !== "string") {
       return false;
     }
 
-    return data.options.every((option) => {
-      if (typeof option !== "object" || option === null) {
+    if (type === "tfng") {
+      return ["TRUE", "FALSE", "NOT GIVEN"].includes(data.correctAnswer);
+    }
+
+    if (type === "multiple_choice") {
+      if (!Array.isArray(data.options)) {
         return false;
       }
 
-      const item = option as Record<string, unknown>;
+      return data.options.every((option) => {
+        if (typeof option !== "object" || option === null) {
+          return false;
+        }
 
-      return (
-        typeof item.id === "string" &&
-        typeof item.label === "string" &&
-        typeof item.text === "string"
-      );
-    });
+        const item = option as Record<string, unknown>;
+
+        return (
+          typeof item.id === "string" &&
+          typeof item.label === "string" &&
+          typeof item.text === "string"
+        );
+      });
+    }
+
+    return false;
   });
 }
 
-function validateQuestionContent(questions: QuestionInput[]): string | null {
+function validateQuestionContent(
+  questions: QuestionInput[],
+  type: string,
+): string | null {
   for (const [index, question] of questions.entries()) {
     if (!question.questionText.trim()) {
       return `Question ${index + 1} is required.`;
     }
 
-    if (question.questionData.options.length < 2) {
-      return `Question ${index + 1} must have at least 2 options.`;
-    }
-
-    for (const option of question.questionData.options) {
-      if (!option.text.trim()) {
-        return `Question ${index + 1} has an empty option.`;
-      }
-    }
-
     const correctAnswer = question.questionData.correctAnswer;
 
-    const correctOption = question.questionData.options.find(
-      (option) => option.label === correctAnswer,
-    );
+    if (type === "tfng") {
+      if (!["TRUE", "FALSE", "NOT GIVEN"].includes(correctAnswer)) {
+        return `Question ${index + 1} must have a valid correct answer.`;
+      }
 
-    if (!correctOption) {
-      return `Question ${index + 1} must have a correct answer.`;
+      continue;
+    }
+
+    if (type === "multiple_choice") {
+      const options = question.questionData.options ?? [];
+
+      if (options.length < 2) {
+        return `Question ${index + 1} must have at least 2 options.`;
+      }
+
+      for (const option of options) {
+        if (!option.text.trim()) {
+          return `Question ${index + 1} has an empty option.`;
+        }
+      }
+
+      const correctOption = options.find(
+        (option) => option.label === correctAnswer,
+      );
+
+      if (!correctOption) {
+        return `Question ${index + 1} must have a correct answer.`;
+      }
     }
   }
 
@@ -117,6 +143,20 @@ export async function createPassage(
   const title = formData.get("title")?.toString().trim();
   const content = formData.get("content")?.toString().trim();
   const sortOrder = Number(formData.get("sortOrder"));
+  const contentBlocksRaw = formData.get("contentBlocks")?.toString();
+
+  let contentBlocks = null;
+
+  if (contentBlocksRaw) {
+    try {
+      contentBlocks = JSON.parse(contentBlocksRaw);
+    } catch {
+      return {
+        success: false,
+        message: "Invalid passage blocks data.",
+      };
+    }
+  }
 
   if (!testId) {
     return {
@@ -152,6 +192,7 @@ export async function createPassage(
         testId,
         title,
         content,
+        contentBlocks,
         sortOrder,
       },
     });
@@ -181,6 +222,20 @@ export async function updatePassage(
   const title = formData.get("title")?.toString().trim();
   const content = formData.get("content")?.toString().trim();
   const sortOrder = Number(formData.get("sortOrder"));
+  const contentBlocksRaw = formData.get("contentBlocks")?.toString();
+
+  let contentBlocks = null;
+
+  if (contentBlocksRaw) {
+    try {
+      contentBlocks = JSON.parse(contentBlocksRaw);
+    } catch {
+      return {
+        success: false,
+        message: "Invalid passage blocks data.",
+      };
+    }
+  }
 
   if (!testId) {
     return {
@@ -219,6 +274,7 @@ export async function updatePassage(
         testId,
         title,
         content,
+        contentBlocks,
         sortOrder,
       },
     });
@@ -280,7 +336,7 @@ export async function createQuestionGroup(
   const sortOrder = Number(formData.get("sortOrder"));
   const questionsRaw = formData.get("questions")?.toString();
 
-  if (type !== "multiple_choice") {
+  if (type !== "multiple_choice" && type !== "tfng") {
     return {
       success: false,
       message: "Invalid question type.",
@@ -319,14 +375,14 @@ export async function createQuestionGroup(
     };
   }
 
-  if (!validateQuestions(questions)) {
+  if (!validateQuestions(questions, type)) {
     return {
       success: false,
       message: "Invalid question data.",
     };
   }
 
-  const contentError = validateQuestionContent(questions);
+  const contentError = validateQuestionContent(questions, type);
 
   if (contentError) {
     return {
@@ -357,17 +413,21 @@ export async function createQuestionGroup(
             questionData: {
               correctAnswer: question.questionData.correctAnswer,
             },
-            options: {
-              create: question.questionData.options.map(
-                (option, optionIndex) => ({
-                  label: option.label,
-                  optionText: option.text.trim(),
-                  isCorrect:
-                    option.label === question.questionData.correctAnswer,
-                  sortOrder: optionIndex + 1,
-                }),
-              ),
-            },
+            ...(type === "multiple_choice"
+              ? {
+                  options: {
+                    create: (question.questionData.options ?? []).map(
+                      (option, optionIndex) => ({
+                        label: option.label,
+                        optionText: option.text.trim(),
+                        isCorrect:
+                          option.label === question.questionData.correctAnswer,
+                        sortOrder: optionIndex + 1,
+                      }),
+                    ),
+                  },
+                }
+              : {}),
           },
         });
       }
@@ -399,7 +459,7 @@ export async function updateQuestionGroup(
   const sortOrder = Number(formData.get("sortOrder"));
   const questionsRaw = formData.get("questions")?.toString();
 
-  if (type !== "multiple_choice") {
+  if (type !== "multiple_choice" && type !== "tfng") {
     return {
       success: false,
       message: "Invalid question type.",
@@ -438,14 +498,14 @@ export async function updateQuestionGroup(
     };
   }
 
-  if (!validateQuestions(questions)) {
+  if (!validateQuestions(questions, type)) {
     return {
       success: false,
       message: "Invalid question data.",
     };
   }
 
-  const contentError = validateQuestionContent(questions);
+  const contentError = validateQuestionContent(questions, type);
 
   if (contentError) {
     return {
@@ -498,23 +558,27 @@ export async function updateQuestionGroup(
       for (const [index, question] of questions.entries()) {
         await tx.question.create({
           data: {
-            questionGroupId: groupId,
+            questionGroupId: questionGroup.id,
             questionText: question.questionText.trim(),
             sortOrder: index + 1,
             questionData: {
               correctAnswer: question.questionData.correctAnswer,
             },
-            options: {
-              create: question.questionData.options.map(
-                (option, optionIndex) => ({
-                  label: option.label,
-                  optionText: option.text.trim(),
-                  isCorrect:
-                    option.label === question.questionData.correctAnswer,
-                  sortOrder: optionIndex + 1,
-                }),
-              ),
-            },
+            ...(type === "multiple_choice"
+              ? {
+                  options: {
+                    create: (question.questionData.options ?? []).map(
+                      (option, optionIndex) => ({
+                        label: option.label,
+                        optionText: option.text.trim(),
+                        isCorrect:
+                          option.label === question.questionData.correctAnswer,
+                        sortOrder: optionIndex + 1,
+                      }),
+                    ),
+                  },
+                }
+              : {}),
           },
         });
       }

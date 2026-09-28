@@ -63,6 +63,7 @@ export type PassageCountAggregateOutputType = {
   testId: number
   title: number
   content: number
+  contentBlocks: number
   sortOrder: number
   createdAt: number
   updatedAt: number
@@ -107,6 +108,7 @@ export type PassageCountAggregateInputType = {
   testId?: true
   title?: true
   content?: true
+  contentBlocks?: true
   sortOrder?: true
   createdAt?: true
   updatedAt?: true
@@ -204,6 +206,7 @@ export type PassageGroupByOutputType = {
   testId: number
   title: string
   content: string
+  contentBlocks: runtime.JsonValue | null
   sortOrder: number
   createdAt: Date
   updatedAt: Date
@@ -237,6 +240,7 @@ export type PassageWhereInput = {
   testId?: Prisma.IntFilter<"Passage"> | number
   title?: Prisma.StringFilter<"Passage"> | string
   content?: Prisma.StringFilter<"Passage"> | string
+  contentBlocks?: Prisma.JsonNullableFilter<"Passage">
   sortOrder?: Prisma.IntFilter<"Passage"> | number
   createdAt?: Prisma.DateTimeFilter<"Passage"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Passage"> | Date | string
@@ -249,6 +253,7 @@ export type PassageOrderByWithRelationInput = {
   testId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  contentBlocks?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -264,6 +269,7 @@ export type PassageWhereUniqueInput = Prisma.AtLeast<{
   testId?: Prisma.IntFilter<"Passage"> | number
   title?: Prisma.StringFilter<"Passage"> | string
   content?: Prisma.StringFilter<"Passage"> | string
+  contentBlocks?: Prisma.JsonNullableFilter<"Passage">
   sortOrder?: Prisma.IntFilter<"Passage"> | number
   createdAt?: Prisma.DateTimeFilter<"Passage"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Passage"> | Date | string
@@ -276,6 +282,7 @@ export type PassageOrderByWithAggregationInput = {
   testId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  contentBlocks?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -294,6 +301,7 @@ export type PassageScalarWhereWithAggregatesInput = {
   testId?: Prisma.IntWithAggregatesFilter<"Passage"> | number
   title?: Prisma.StringWithAggregatesFilter<"Passage"> | string
   content?: Prisma.StringWithAggregatesFilter<"Passage"> | string
+  contentBlocks?: Prisma.JsonNullableWithAggregatesFilter<"Passage">
   sortOrder?: Prisma.IntWithAggregatesFilter<"Passage"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Passage"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Passage"> | Date | string
@@ -302,6 +310,7 @@ export type PassageScalarWhereWithAggregatesInput = {
 export type PassageCreateInput = {
   title: string
   content: string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -314,6 +323,7 @@ export type PassageUncheckedCreateInput = {
   testId: number
   title: string
   content: string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -323,6 +333,7 @@ export type PassageUncheckedCreateInput = {
 export type PassageUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -335,6 +346,7 @@ export type PassageUncheckedUpdateInput = {
   testId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -346,6 +358,7 @@ export type PassageCreateManyInput = {
   testId: number
   title: string
   content: string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -354,6 +367,7 @@ export type PassageCreateManyInput = {
 export type PassageUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -364,6 +378,7 @@ export type PassageUncheckedUpdateManyInput = {
   testId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -384,6 +399,7 @@ export type PassageCountOrderByAggregateInput = {
   testId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  contentBlocks?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -485,6 +501,7 @@ export type PassageUpdateOneRequiredWithoutQuestionGroupsNestedInput = {
 export type PassageCreateWithoutTestInput = {
   title: string
   content: string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -495,6 +512,7 @@ export type PassageUncheckedCreateWithoutTestInput = {
   id?: number
   title: string
   content: string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -535,6 +553,7 @@ export type PassageScalarWhereInput = {
   testId?: Prisma.IntFilter<"Passage"> | number
   title?: Prisma.StringFilter<"Passage"> | string
   content?: Prisma.StringFilter<"Passage"> | string
+  contentBlocks?: Prisma.JsonNullableFilter<"Passage">
   sortOrder?: Prisma.IntFilter<"Passage"> | number
   createdAt?: Prisma.DateTimeFilter<"Passage"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Passage"> | Date | string
@@ -543,6 +562,7 @@ export type PassageScalarWhereInput = {
 export type PassageCreateWithoutQuestionGroupsInput = {
   title: string
   content: string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -554,6 +574,7 @@ export type PassageUncheckedCreateWithoutQuestionGroupsInput = {
   testId: number
   title: string
   content: string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -578,6 +599,7 @@ export type PassageUpdateToOneWithWhereWithoutQuestionGroupsInput = {
 export type PassageUpdateWithoutQuestionGroupsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -589,6 +611,7 @@ export type PassageUncheckedUpdateWithoutQuestionGroupsInput = {
   testId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -598,6 +621,7 @@ export type PassageCreateManyTestInput = {
   id?: number
   title: string
   content: string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -606,6 +630,7 @@ export type PassageCreateManyTestInput = {
 export type PassageUpdateWithoutTestInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -616,6 +641,7 @@ export type PassageUncheckedUpdateWithoutTestInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -626,6 +652,7 @@ export type PassageUncheckedUpdateManyWithoutTestInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  contentBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -667,6 +694,7 @@ export type PassageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   testId?: boolean
   title?: boolean
   content?: boolean
+  contentBlocks?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -680,6 +708,7 @@ export type PassageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   testId?: boolean
   title?: boolean
   content?: boolean
+  contentBlocks?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -691,6 +720,7 @@ export type PassageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   testId?: boolean
   title?: boolean
   content?: boolean
+  contentBlocks?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -702,12 +732,13 @@ export type PassageSelectScalar = {
   testId?: boolean
   title?: boolean
   content?: boolean
+  contentBlocks?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PassageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "testId" | "title" | "content" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["passage"]>
+export type PassageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "testId" | "title" | "content" | "contentBlocks" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["passage"]>
 export type PassageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   test?: boolean | Prisma.TestDefaultArgs<ExtArgs>
   questionGroups?: boolean | Prisma.Passage$questionGroupsArgs<ExtArgs>
@@ -731,6 +762,7 @@ export type $PassagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     testId: number
     title: string
     content: string
+    contentBlocks: runtime.JsonValue | null
     sortOrder: number
     createdAt: Date
     updatedAt: Date
@@ -1163,6 +1195,7 @@ export interface PassageFieldRefs {
   readonly testId: Prisma.FieldRef<"Passage", 'Int'>
   readonly title: Prisma.FieldRef<"Passage", 'String'>
   readonly content: Prisma.FieldRef<"Passage", 'String'>
+  readonly contentBlocks: Prisma.FieldRef<"Passage", 'Json'>
   readonly sortOrder: Prisma.FieldRef<"Passage", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Passage", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Passage", 'DateTime'>

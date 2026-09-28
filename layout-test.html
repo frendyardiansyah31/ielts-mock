@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IELTS Reading Mock Test - Horizontal Nav</title>
+    <style>
+      /* Base Reset & Typography */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        color: #333;
+        background-color: #f4f5f7;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Header / Timer Section */
+      header {
+        background-color: #ffffff;
+        border-bottom: 2px solid #e2e8f0;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        z-index: 10;
+      }
+      .timer-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #1e293b;
+      }
+      .timer-icon {
+        font-size: 1.2rem;
+      }
+
+      /* Main Workspace - 2 Panes */
+      main {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+      .pane {
+        flex: 1;
+        overflow-y: auto;
+        padding: 2rem;
+        background-color: #ffffff;
+      }
+      .pane-left {
+        border-right: 2px solid #e2e8f0;
+      }
+
+      /* Typography for Passages & Questions */
+      .passage-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 1.5rem;
+        text-align: center;
+      }
+      .passage-text {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: #1f2937;
+        text-align: justify;
+      }
+      .passage-text p {
+        margin-bottom: 1.2rem;
+      }
+      .question-group-title {
+        font-size: 1.1rem;
+        font-weight: bold;
+        margin: 2rem 0 1rem 0;
+        padding: 10px;
+        background-color: #f1f5f9;
+        border-left: 4px solid #3b82f6;
+      }
+      .question-item {
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+      }
+      .question-item.highlight {
+        border-color: #3b82f6;
+        background-color: #eff6ff;
+        transition: all 0.3s ease;
+      }
+
+      /* =========================================
+           FOOTER & HORIZONTAL COLLAPSIBLE CSS
+           ========================================= */
+      footer {
+        background-color: #ffffff;
+        border-top: 2px solid #e2e8f0;
+        padding: 12px 20px;
+        display: flex;
+        justify-content: flex-start; /* Align start kiri */
+        align-items: center; /* Sejajar tengah secara horizontal */
+        gap: 15px;
+        flex-shrink: 0;
+        overflow-x: auto; /* Bisa scroll horizontal jika kepanjangan */
+        white-space: nowrap; /* Mencegah elemen turun ke baris baru */
+        box-shadow: 0 -1px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .nav-group {
+        display: flex;
+        flex-direction: row; /* Layout menyamping (kiri ke kanan) */
+        align-items: center;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 4px;
+        transition: background 0.3s ease;
+      }
+      .nav-group:hover {
+        background: #f1f5f9;
+      }
+
+      .nav-header {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        user-select: none;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        z-index: 2; /* Menjaga tombol tetap di atas layer transisi */
+      }
+
+      .nav-numbers {
+        display: flex;
+        flex-direction: row; /* Deretan angka memanjang ke kanan */
+        gap: 6px;
+        overflow: hidden; /* Potong konten saat mengecil */
+
+        /* Animasi melebar/menyempit ke samping */
+        max-width: 600px; /* Nilai maksimal asal lebih besar dari lebar tombol total */
+        opacity: 1;
+        margin-left: 8px;
+        margin-right: 4px;
+        transition:
+          max-width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+          opacity 0.3s ease,
+          margin-left 0.3s ease;
+      }
+
+      .nav-numbers.collapsed {
+        max-width: 0; /* Mengkerut ke kiri */
+        opacity: 0;
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      .nav-btn {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0; /* PENTING: Mencegah tombol gepeng saat animasi mengecil */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        color: #333;
+        transition: all 0.2s;
+      }
+      .nav-btn:hover {
+        border-color: #3b82f6;
+        color: #3b82f6;
+        background-color: #eff6ff;
+      }
+
+      /* Ikon panah (Chevron) */
+      .chevron {
+        font-size: 0.75rem;
+        color: #64748b;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      /* Panah default (terbuka) mengarah ke kiri (seolah menunjuk arah untuk menutup) */
+      .chevron-icon {
+        display: inline-block;
+        transform: rotate(180deg);
+      }
+      /* Panah saat tertutup mengarah ke kanan */
+      .collapsed-parent .chevron-icon {
+        transform: rotate(0deg);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header: Timer -->
+    <header>
+      <div class="timer-container">
+        <span class="timer-icon">⏱️</span>
+        <span id="timer-display">60:00</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+      <!-- Kiri: Passage Pane -->
+      <div class="pane pane-left">
+        <h1 class="passage-title">READING PASSAGE 1</h1>
+        <div class="passage-text">
+          <p>
+            You should spend about 20 minutes on Questions 1-13, which are based
+            on Reading Passage 1 below.
+          </p>
+          <p><strong>The History of Glass</strong></p>
+          <p>
+            From our earliest origins, man has been making use of glass.
+            Historians have discovered that a type of natural glass - obsidian -
+            formed in places such as the mouth of a volcano as a result of the
+            intense heat of an eruption melting sand - was first used as tips
+            for spears. Archaeologists have even found evidence of man-made
+            glass which dates back to 4000 BC; this took the form of glazes used
+            for coating stone beads.
+          </p>
+          <p>
+            Core-forming was the first glass-making method. A solid core of clay
+            and sand was made in the shape of the desired vessel. Molten glass
+            was then wound around the core. Once the glass had cooled, the core
+            was removed. This method was widely used until the first century BC,
+            when the glass-blowing pipe was invented.
+          </p>
+          <br /><br /><br /><br /><br /><br /><br /><br /><br /><br />
+          <p><em>(End of Passage 1)</em></p>
+        </div>
+      </div>
+
+      <!-- Kanan: Question Pane -->
+      <div class="pane pane-right" id="question-pane">
+        <div class="question-group-title">
+          Questions 1 - 5<br /><span
+            style="font-size: 0.9rem; font-weight: normal"
+            >Choose the correct letter, A, B, C or D.</span
+          >
+        </div>
+        <script>
+          // Generate dummy questions 1 to 13
+          for (let i = 1; i <= 13; i++) {
+            document.write(`
+                        <div class="question-item" id="q${i}">
+                            <strong>${i}.</strong> What is the main point the writer makes about glass in the first paragraph?
+                            <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+                                <label><input type="radio" name="q${i}"> A. It was discovered by accident.</label>
+                                <label><input type="radio" name="q${i}"> B. It has been used for weapons.</label>
+                                <label><input type="radio" name="q${i}"> C. It was very expensive to produce.</label>
+                                <label><input type="radio" name="q${i}"> D. It is harder than stone.</label>
+                            </div>
+                        </div>
+                    `);
+          }
+        </script>
+        <div style="height: 50vh"></div>
+      </div>
+    </main>
+
+    <!-- Footer: Horizontal Navigation -->
+    <footer>
+      <!-- Passage 1 Group (OPEN BY DEFAULT) -->
+      <div class="nav-group" id="group-p1">
+        <div class="nav-header" onclick="toggleNavGroup('p1')">
+          <span>Passage 1 (1-13)</span>
+          <span class="chevron"><span class="chevron-icon">▶</span></span>
+        </div>
+        <div class="nav-numbers" id="numbers-p1">
+          <script>
+            for (let i = 1; i <= 13; i++) {
+              document.write(
+                `<a href="#q${i}" class="nav-btn" onclick="highlightQuestion('q${i}')">${i}</a>`,
+              );
+            }
+          </script>
+        </div>
+      </div>
+
+      <!-- Passage 2 Group (CLOSED BY DEFAULT) -->
+      <div class="nav-group collapsed-parent" id="group-p2">
+        <div class="nav-header" onclick="toggleNavGroup('p2')">
+          <span>Passage 2 (14-26)</span>
+          <span class="chevron"><span class="chevron-icon">▶</span></span>
+        </div>
+        <!-- Tambahkan class 'collapsed' secara default -->
+        <div class="nav-numbers collapsed" id="numbers-p2">
+          <script>
+            for (let i = 14; i <= 26; i++) {
+              document.write(`<button class="nav-btn">${i}</button>`);
+            }
+          </script>
+        </div>
+      </div>
+
+      <!-- Passage 3 Group (CLOSED BY DEFAULT) -->
+      <div class="nav-group collapsed-parent" id="group-p3">
+        <div class="nav-header" onclick="toggleNavGroup('p3')">
+          <span>Passage 3 (27-40)</span>
+          <span class="chevron"><span class="chevron-icon">▶</span></span>
+        </div>
+        <div class="nav-numbers collapsed" id="numbers-p3">
+          <script>
+            for (let i = 27; i <= 40; i++) {
+              document.write(`<button class="nav-btn">${i}</button>`);
+            }
+          </script>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Logic Scripts -->
+    <script>
+      // 1. Timer Logic
+      let totalSeconds = 60 * 60;
+      const timerDisplay = document.getElementById("timer-display");
+      const timerInterval = setInterval(() => {
+        if (totalSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerDisplay.textContent = "00:00";
+          alert("Time is up!");
+          return;
+        }
+        totalSeconds--;
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        timerDisplay.textContent =
+          String(minutes).padStart(2, "0") +
+          ":" +
+          String(seconds).padStart(2, "0");
+        if (totalSeconds < 300) timerDisplay.style.color = "#ef4444";
+      }, 1000);
+
+      // 2. Horizontal Toggle Logic
+      function toggleNavGroup(passageId) {
+        const groupContainer = document.getElementById(`group-${passageId}`);
+        const numbersContainer = document.getElementById(
+          `numbers-${passageId}`,
+        );
+
+        // Toggle state open/close
+        groupContainer.classList.toggle("collapsed-parent");
+        numbersContainer.classList.toggle("collapsed");
+      }
+
+      // 3. Highlight Question Logic
+      function highlightQuestion(qId) {
+        document
+          .querySelectorAll(".question-item")
+          .forEach((el) => el.classList.remove("highlight"));
+        const targetEl = document.getElementById(qId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          targetEl.classList.add("highlight");
+          setTimeout(() => targetEl.classList.remove("highlight"), 2000);
+        }
+      }
+    </script>
+  </body>
+</html>

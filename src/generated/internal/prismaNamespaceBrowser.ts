@@ -149,6 +149,7 @@ export const PassageScalarFieldEnum = {
   testId: 'testId',
   title: 'title',
   content: 'content',
+  contentBlocks: 'contentBlocks',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

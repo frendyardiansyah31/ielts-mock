@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { PassageActionState } from "./actions";
+import PassageContentEditor from "./PassageContentEditor";
 
 type TestOption = {
   id: number;
@@ -9,6 +10,12 @@ type TestOption = {
   book: {
     name: string;
   };
+};
+
+type PassageContentBlock = {
+  id: string;
+  label: string;
+  content: string;
 };
 
 type PassageFormProps = {
@@ -20,6 +27,7 @@ type PassageFormProps = {
   initialTestId?: number;
   initialTitle?: string;
   initialContent?: string;
+  initialContentBlocks?: PassageContentBlock[];
   initialSortOrder?: number;
   submitLabel: string;
 };
@@ -39,6 +47,7 @@ export default function PassageForm({
   submitLabel,
 }: PassageFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
+  const [contentBlocks, setContentBlocks] = useState<PassageContentBlock[]>([]);
 
   return (
     <form action={formAction} className="space-y-5">
@@ -117,6 +126,23 @@ export default function PassageForm({
           className="w-full resize-y rounded-lg border border-gray-300 px-3 py-2.5 text-sm leading-6 text-gray-900 outline-none placeholder:text-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
         />
       </div>
+      <div>
+        <div className="mb-3">
+          <h2 className="text-sm font-medium text-gray-700">
+            Structured Passage Blocks
+          </h2>
+
+          <p className="mt-1 text-sm text-gray-500">
+            Use passage blocks when the IELTS passage has labelled sections such
+            as A, B, C, and so on.
+          </p>
+        </div>
+
+        <PassageContentEditor
+          blocks={contentBlocks}
+          onChange={setContentBlocks}
+        />
+      </div>
 
       <div>
         <label
@@ -146,6 +172,11 @@ export default function PassageForm({
           {isPending ? "Saving..." : submitLabel}
         </button>
       </div>
+      <input
+        type="hidden"
+        name="contentBlocks"
+        value={JSON.stringify(contentBlocks)}
+      />
     </form>
   );
 }

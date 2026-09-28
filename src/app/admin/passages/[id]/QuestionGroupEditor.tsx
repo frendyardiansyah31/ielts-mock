@@ -14,14 +14,19 @@ type QuestionGroupEditorProps = {
   onChange: (questions: QuestionDraft[]) => void;
 };
 
-export function createEmptyQuestion(): QuestionDraft {
+export function createEmptyQuestion(type: string): QuestionDraft {
   return {
     id: crypto.randomUUID(),
     questionText: "",
-    questionData: {
-      options: [],
-      correctAnswer: "",
-    },
+    questionData:
+      type === "tfng"
+        ? {
+            correctAnswer: "",
+          }
+        : {
+            options: [],
+            correctAnswer: "",
+          },
   };
 }
 
@@ -31,7 +36,7 @@ export default function QuestionGroupEditor({
   onChange,
 }: QuestionGroupEditorProps) {
   function addQuestion() {
-    onChange([...questions, createEmptyQuestion()]);
+    onChange([...questions, createEmptyQuestion(type)]);
   }
 
   function removeQuestion(id: string) {

@@ -2,6 +2,7 @@
 
 import MultipleChoiceEditor from "./MultipleChoiceEditor";
 import type { QuestionDraft } from "./QuestionGroupEditor";
+import TFNGEditor from "./TFNGEditor";
 
 type MultipleChoiceData = {
   options: {
@@ -9,6 +10,10 @@ type MultipleChoiceData = {
     label: string;
     text: string;
   }[];
+  correctAnswer: string;
+};
+
+type TFNGData = {
   correctAnswer: string;
 };
 
@@ -31,6 +36,13 @@ export default function QuestionEditor({
   }
 
   function updateMultipleChoice(data: MultipleChoiceData) {
+    onChange({
+      ...question,
+      questionData: data,
+    });
+  }
+
+  function updateTFNG(data: TFNGData) {
     onChange({
       ...question,
       questionData: data,
@@ -63,6 +75,16 @@ export default function QuestionEditor({
               (question.questionData.correctAnswer as string) ?? "",
           }}
           onChange={updateMultipleChoice}
+        />
+      )}
+
+      {type === "tfng" && (
+        <TFNGEditor
+          data={{
+            correctAnswer:
+              (question.questionData.correctAnswer as string) ?? "",
+          }}
+          onChange={updateTFNG}
         />
       )}
     </div>

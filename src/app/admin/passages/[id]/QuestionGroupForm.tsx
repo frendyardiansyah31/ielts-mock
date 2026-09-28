@@ -16,6 +16,7 @@ type QuestionGroupFormProps = {
   initialQuestions?: QuestionDraft[];
   initialInstructions?: string;
   initialSortOrder?: number;
+  type: string;
 };
 
 const initialState: QuestionGroupActionState = {
@@ -29,12 +30,21 @@ export default function QuestionGroupForm({
   initialQuestions,
   initialInstructions,
   initialSortOrder,
+  type: initialType,
 }: QuestionGroupFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
+  const [type, setType] = useState(initialType);
+
   const [questions, setQuestions] = useState<QuestionDraft[]>(
-    initialQuestions ?? [createEmptyQuestion()],
+    initialQuestions ?? [createEmptyQuestion(initialType)],
   );
+
+  function handleTypeChange(newType: string) {
+    setType(newType);
+
+    setQuestions([createEmptyQuestion(newType)]);
+  }
 
   return (
     <form action={formAction} className="space-y-5">
@@ -49,14 +59,13 @@ export default function QuestionGroupForm({
         <select
           id="type"
           name="type"
-          defaultValue="multiple_choice"
-          disabled
-          className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+          value={type}
+          onChange={(event) => handleTypeChange(event.target.value)}
+          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
         >
           <option value="multiple_choice">Multiple Choice</option>
+          <option value="tfng">True / False / Not Given</option>
         </select>
-
-        <input type="hidden" name="type" value="multiple_choice" />
       </div>
 
       <div>
@@ -72,7 +81,11 @@ export default function QuestionGroupForm({
           name="instructions"
           rows={3}
           defaultValue={initialInstructions}
-          placeholder="Choose the correct letter, A, B, C or D."
+          placeholder={
+            type === "tfng"
+              ? "Do the following statements agree with the information given in the passage?"
+              : "Choose the correct letter, A, B, C or D."
+          }
           className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
         />
       </div>
@@ -105,7 +118,7 @@ export default function QuestionGroupForm({
         </div>
 
         <QuestionGroupEditor
-          type="multiple_choice"
+          type={type}
           questions={questions}
           onChange={setQuestions}
         />

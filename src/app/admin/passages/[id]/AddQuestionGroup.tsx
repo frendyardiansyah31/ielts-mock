@@ -38,7 +38,7 @@ export default function AddQuestionGroup({ action }: AddQuestionGroupProps) {
         </p>
       </div>
 
-      <QuestionGroupForm action={action} submitLabel="Create Group" />
+      <QuestionGroupForm action={action} submitLabel="Create Group" type={""} />
 
       <button
         type="button"
