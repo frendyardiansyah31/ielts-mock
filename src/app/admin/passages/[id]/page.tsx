@@ -1,19 +1,11 @@
-import "dotenv/config";
 import { notFound } from "next/navigation";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/client";
+import { prisma } from "@/lib/prisma";
 import PassageForm from "../PassageForm";
 import { updatePassage } from "../actions";
 import AddQuestionGroup from "./AddQuestionGroup";
 import { createQuestionGroup } from "../actions";
 import EditQuestionGroupButton from "./EditQuestionGroupButton";
 import DeleteQuestionGroupButton from "./DeleteQuestionGroupButton";
-
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
-});
-
-const prisma = new PrismaClient({ adapter });
 
 type PassagePageProps = {
   params: Promise<{

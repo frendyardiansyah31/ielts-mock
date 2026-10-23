@@ -43,3 +43,6 @@ next-env.d.ts
 .claude
 .cursor
 .devin
+
+stitch_ielts_reading_test_mockup/
+CLAUDE.md

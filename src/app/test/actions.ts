@@ -1,16 +1,14 @@
 "use server";
 
-import "dotenv/config";
 import { redirect } from "next/navigation";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/client";
+import { prisma } from "@/lib/prisma";
 import { calculateReadingBandScore } from "@/lib/ielts";
-
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
-});
-
-const prisma = new PrismaClient({ adapter });
+import {
+  isTypedAnswerCorrect,
+  MAX_TYPED_ANSWER_LENGTH,
+  SUMMARY_COMPLETION_TEXT_TYPE,
+  SUMMARY_COMPLETION_TYPE,
+} from "@/lib/summaryCompletion";
 
 export async function startAttempt(testId: number) {
   const test = await prisma.test.findUnique({
@@ -121,6 +119,140 @@ export async function submitAttempt(attemptId: number, formData: FormData) {
     passage.questionGroups.flatMap((group) => group.questions),
   );
 
+  // Validate Matching Headings reuse rules before saving answers.
+  // Map each question to its parent passage for paragraph validation.
+  const passageByQuestionId = new Map<
+    number,
+    (typeof attempt.test.passages)[number]
+  >();
+
+  for (const passage of attempt.test.passages) {
+    for (const group of passage.questionGroups) {
+      for (const question of group.questions) {
+        passageByQuestionId.set(question.id, passage);
+      }
+    }
+  }
+
+  // Validate Matching Headings configuration and submitted answers.
+  const matchingHeadingAnswersByGroup = new Map<number, Set<string>>();
+
+  // First, validate paragraph references for every Matching Headings question.
+  for (const question of questions) {
+    if (question.questionGroup.type !== "matching_headings") {
+      continue;
+    }
+
+    const questionData = question.questionData;
+    const passage = passageByQuestionId.get(question.id);
+
+    if (
+      typeof questionData !== "object" ||
+      questionData === null ||
+      Array.isArray(questionData) ||
+      !("passageBlockId" in questionData) ||
+      typeof questionData.passageBlockId !== "string" ||
+      !passage
+    ) {
+      throw new Error("Invalid Matching Headings paragraph reference.");
+    }
+
+    const blocks = passage.contentBlocks;
+
+    const blockExists =
+      Array.isArray(blocks) &&
+      blocks.some(
+        (block) =>
+          typeof block === "object" &&
+          block !== null &&
+          !Array.isArray(block) &&
+          "id" in block &&
+          typeof block.id === "string" &&
+          block.id === questionData.passageBlockId,
+      );
+
+    if (!blockExists) {
+      throw new Error("Matching Headings references an invalid paragraph.");
+    }
+  }
+
+  // Then, validate submitted heading IDs and reuse rules.
+  for (const answer of answers) {
+    const question = questions.find((item) => item.id === answer.questionId);
+
+    if (!question) {
+      throw new Error("Invalid question.");
+    }
+
+    // Matching Headings and Summary Completion both pick from a list of
+    // choices stored on the group.
+    const choiceListKey =
+      question.questionGroup.type === "matching_headings"
+        ? "headings"
+        : question.questionGroup.type === SUMMARY_COMPLETION_TYPE
+          ? "wordBank"
+          : null;
+
+    if (!choiceListKey || answer.answer === "") {
+      continue;
+    }
+
+    const groupData = question.questionGroup.questionData;
+
+    if (
+      typeof groupData !== "object" ||
+      groupData === null ||
+      Array.isArray(groupData)
+    ) {
+      throw new Error("Invalid question group configuration.");
+    }
+
+    const choiceList = (groupData as Record<string, unknown>)[choiceListKey];
+
+    if (!Array.isArray(choiceList)) {
+      throw new Error("Invalid question group configuration.");
+    }
+
+    const headingExists = choiceList.some(
+      (heading) =>
+        typeof heading === "object" &&
+        heading !== null &&
+        !Array.isArray(heading) &&
+        "id" in heading &&
+        typeof heading.id === "string" &&
+        heading.id === answer.answer,
+    );
+
+    if (!headingExists) {
+      throw new Error("Invalid choice selected for this question.");
+    }
+
+    const allowReuse =
+      "allowReuse" in groupData && typeof groupData.allowReuse === "boolean"
+        ? groupData.allowReuse
+        : true;
+
+    if (allowReuse) {
+      continue;
+    }
+
+    const groupId = question.questionGroup.id;
+    let usedHeadings = matchingHeadingAnswersByGroup.get(groupId);
+
+    if (!usedHeadings) {
+      usedHeadings = new Set<string>();
+      matchingHeadingAnswersByGroup.set(groupId, usedHeadings);
+    }
+
+    if (usedHeadings.has(answer.answer)) {
+      throw new Error(
+        "A heading cannot be used more than once in this question group.",
+      );
+    }
+
+    usedHeadings.add(answer.answer);
+  }
+
   let correctCount = 0;
 
   await prisma.$transaction(async (tx) => {
@@ -162,6 +294,31 @@ export async function submitAttempt(attemptId: number, formData: FormData) {
         ) {
           isCorrect = questionData.correctAnswer === answer.answer;
         }
+      }
+
+      if (
+        question.questionGroup.type === "matching_headings" ||
+        question.questionGroup.type === SUMMARY_COMPLETION_TYPE
+      ) {
+        const questionData = question.questionData;
+
+        if (
+          typeof questionData === "object" &&
+          questionData !== null &&
+          !Array.isArray(questionData) &&
+          "correctAnswer" in questionData &&
+          typeof questionData.correctAnswer === "string"
+        ) {
+          isCorrect = questionData.correctAnswer === answer.answer;
+        }
+      }
+
+      if (question.questionGroup.type === SUMMARY_COMPLETION_TEXT_TYPE) {
+        if (answer.answer.length > MAX_TYPED_ANSWER_LENGTH) {
+          throw new Error("Answer is too long.");
+        }
+
+        isCorrect = isTypedAnswerCorrect(answer.answer, question.questionData);
       }
 
       if (isCorrect) {

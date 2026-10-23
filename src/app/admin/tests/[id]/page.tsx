@@ -1,15 +1,7 @@
-import "dotenv/config";
 import { notFound } from "next/navigation";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/client";
+import { prisma } from "@/lib/prisma";
 import TestForm from "../TestForm";
 import { updateTest } from "../actions";
-
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
-});
-
-const prisma = new PrismaClient({ adapter });
 
 type TestPageProps = {
   params: Promise<{

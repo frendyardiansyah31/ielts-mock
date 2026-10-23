@@ -3,6 +3,8 @@
 import MultipleChoiceEditor from "./MultipleChoiceEditor";
 import type { QuestionDraft } from "./QuestionGroupEditor";
 import TFNGEditor from "./TFNGEditor";
+import type { PassageBlock, MatchingHeading } from "@/types/passage";
+import MatchingHeadingsQuestionEditor from "./MatchingHeadingsQuestionEditor";
 
 type MultipleChoiceData = {
   options: {
@@ -10,7 +12,7 @@ type MultipleChoiceData = {
     label: string;
     text: string;
   }[];
-  correctAnswer: string;
+  correctAnswers: string[];
 };
 
 type TFNGData = {
@@ -21,12 +23,16 @@ type QuestionEditorProps = {
   type: string;
   question: QuestionDraft;
   onChange: (question: QuestionDraft) => void;
+  passageBlocks: PassageBlock[];
+  headings: MatchingHeading[];
 };
 
 export default function QuestionEditor({
   type,
   question,
   onChange,
+  passageBlocks,
+  headings,
 }: QuestionEditorProps) {
   function updateQuestionText(questionText: string) {
     onChange({
@@ -35,10 +41,21 @@ export default function QuestionEditor({
     });
   }
 
+  function updateExplanation(explanation: string) {
+    onChange({
+      ...question,
+      explanation,
+    });
+  }
+
   function updateMultipleChoice(data: MultipleChoiceData) {
     onChange({
       ...question,
-      questionData: data,
+      questionData: {
+        ...question.questionData,
+        options: data.options,
+        correctAnswers: data.correctAnswers,
+      },
     });
   }
 
@@ -71,8 +88,8 @@ export default function QuestionEditor({
             options:
               (question.questionData
                 .options as MultipleChoiceData["options"]) ?? [],
-            correctAnswer:
-              (question.questionData.correctAnswer as string) ?? "",
+            correctAnswers:
+              (question.questionData.correctAnswers as string[]) ?? [],
           }}
           onChange={updateMultipleChoice}
         />
@@ -87,6 +104,38 @@ export default function QuestionEditor({
           onChange={updateTFNG}
         />
       )}
+      {type === "matching_headings" && (
+        <MatchingHeadingsQuestionEditor
+          data={{
+            passageBlockId:
+              (question.questionData.passageBlockId as string) ?? "",
+            correctAnswer:
+              (question.questionData.correctAnswer as string) ?? "",
+          }}
+          passageBlocks={passageBlocks}
+          headings={headings}
+          onChange={(data) =>
+            onChange({
+              ...question,
+              questionData: data,
+            })
+          }
+        />
+      )}
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700">
+          Explanation
+        </label>
+
+        <textarea
+          value={question.explanation ?? ""}
+          onChange={(event) => updateExplanation(event.target.value)}
+          rows={2}
+          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          placeholder="Optional. Shown on the result page."
+        />
+      </div>
     </div>
   );
 }

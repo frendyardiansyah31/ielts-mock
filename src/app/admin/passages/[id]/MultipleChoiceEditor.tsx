@@ -8,7 +8,7 @@ type MultipleChoiceOption = {
 
 type MultipleChoiceData = {
   options: MultipleChoiceOption[];
-  correctAnswer: string;
+  correctAnswers: string[];
 };
 
 type MultipleChoiceEditorProps = {
@@ -50,16 +50,15 @@ export default function MultipleChoiceEditor({
   }
 
   function removeOption(id: string) {
+    const removedOption = data.options.find((option) => option.id === id);
     const remainingOptions = data.options.filter((option) => option.id !== id);
 
     onChange({
       ...data,
       options: remainingOptions,
-      correctAnswer:
-        data.correctAnswer ===
-        data.options.find((option) => option.id === id)?.label
-          ? ""
-          : data.correctAnswer,
+      correctAnswers: data.correctAnswers.filter(
+        (answer) => answer !== removedOption?.label,
+      ),
     });
   }
 
@@ -107,27 +106,38 @@ export default function MultipleChoiceEditor({
 
       <div>
         <label className="block text-sm font-medium text-gray-700">
-          Correct answer
+          Correct answer(s)
         </label>
 
-        <select
-          value={data.correctAnswer}
-          onChange={(event) =>
-            onChange({
-              ...data,
-              correctAnswer: event.target.value,
-            })
-          }
-          className="mt-1 rounded-md border border-gray-300 px-3 py-2 text-sm"
-        >
-          <option value="">Select answer</option>
+        <p className="mt-1 text-xs text-gray-500">
+          Select one or more correct answers.
+        </p>
 
+        <div className="mt-2 space-y-2">
           {data.options.map((option) => (
-            <option key={option.id} value={option.label}>
-              {option.label}
-            </option>
+            <label key={option.id} className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={data.correctAnswers.includes(option.label)}
+                onChange={(event) => {
+                  const correctAnswers = event.target.checked
+                    ? [...data.correctAnswers, option.label]
+                    : data.correctAnswers.filter(
+                        (answer) => answer !== option.label,
+                      );
+
+                  onChange({
+                    ...data,
+                    correctAnswers,
+                  });
+                }}
+                className="rounded border-gray-300"
+              />
+
+              <span className="text-sm text-gray-700">{option.label}</span>
+            </label>
           ))}
-        </select>
+        </div>
       </div>
     </div>
   );

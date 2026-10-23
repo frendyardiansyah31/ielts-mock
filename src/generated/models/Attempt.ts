@@ -284,9 +284,9 @@ export type AttemptWhereInput = {
   bandScore?: Prisma.FloatNullableFilter<"Attempt"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Attempt"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Attempt"> | Date | string
-  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  test?: Prisma.XOR<Prisma.TestScalarRelationFilter, Prisma.TestWhereInput>
   answers?: Prisma.AttemptAnswerListRelationFilter
+  test?: Prisma.XOR<Prisma.TestScalarRelationFilter, Prisma.TestWhereInput>
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type AttemptOrderByWithRelationInput = {
@@ -301,9 +301,9 @@ export type AttemptOrderByWithRelationInput = {
   bandScore?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  user?: Prisma.UserOrderByWithRelationInput
-  test?: Prisma.TestOrderByWithRelationInput
   answers?: Prisma.AttemptAnswerOrderByRelationAggregateInput
+  test?: Prisma.TestOrderByWithRelationInput
+  user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type AttemptWhereUniqueInput = Prisma.AtLeast<{
@@ -321,9 +321,9 @@ export type AttemptWhereUniqueInput = Prisma.AtLeast<{
   bandScore?: Prisma.FloatNullableFilter<"Attempt"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Attempt"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Attempt"> | Date | string
-  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  test?: Prisma.XOR<Prisma.TestScalarRelationFilter, Prisma.TestWhereInput>
   answers?: Prisma.AttemptAnswerListRelationFilter
+  test?: Prisma.XOR<Prisma.TestScalarRelationFilter, Prisma.TestWhereInput>
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type AttemptOrderByWithAggregationInput = {
@@ -371,9 +371,9 @@ export type AttemptCreateInput = {
   bandScore?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user?: Prisma.UserCreateNestedOneWithoutAttemptsInput
-  test: Prisma.TestCreateNestedOneWithoutAttemptsInput
   answers?: Prisma.AttemptAnswerCreateNestedManyWithoutAttemptInput
+  test: Prisma.TestCreateNestedOneWithoutAttemptsInput
+  user?: Prisma.UserCreateNestedOneWithoutAttemptsInput
 }
 
 export type AttemptUncheckedCreateInput = {
@@ -400,9 +400,9 @@ export type AttemptUpdateInput = {
   bandScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneWithoutAttemptsNestedInput
-  test?: Prisma.TestUpdateOneRequiredWithoutAttemptsNestedInput
   answers?: Prisma.AttemptAnswerUpdateManyWithoutAttemptNestedInput
+  test?: Prisma.TestUpdateOneRequiredWithoutAttemptsNestedInput
+  user?: Prisma.UserUpdateOneWithoutAttemptsNestedInput
 }
 
 export type AttemptUncheckedUpdateInput = {
@@ -661,8 +661,8 @@ export type AttemptCreateWithoutUserInput = {
   bandScore?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  test: Prisma.TestCreateNestedOneWithoutAttemptsInput
   answers?: Prisma.AttemptAnswerCreateNestedManyWithoutAttemptInput
+  test: Prisma.TestCreateNestedOneWithoutAttemptsInput
 }
 
 export type AttemptUncheckedCreateWithoutUserInput = {
@@ -731,8 +731,8 @@ export type AttemptCreateWithoutAnswersInput = {
   bandScore?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user?: Prisma.UserCreateNestedOneWithoutAttemptsInput
   test: Prisma.TestCreateNestedOneWithoutAttemptsInput
+  user?: Prisma.UserCreateNestedOneWithoutAttemptsInput
 }
 
 export type AttemptUncheckedCreateWithoutAnswersInput = {
@@ -774,8 +774,8 @@ export type AttemptUpdateWithoutAnswersInput = {
   bandScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneWithoutAttemptsNestedInput
   test?: Prisma.TestUpdateOneRequiredWithoutAttemptsNestedInput
+  user?: Prisma.UserUpdateOneWithoutAttemptsNestedInput
 }
 
 export type AttemptUncheckedUpdateWithoutAnswersInput = {
@@ -801,8 +801,8 @@ export type AttemptCreateWithoutTestInput = {
   bandScore?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user?: Prisma.UserCreateNestedOneWithoutAttemptsInput
   answers?: Prisma.AttemptAnswerCreateNestedManyWithoutAttemptInput
+  user?: Prisma.UserCreateNestedOneWithoutAttemptsInput
 }
 
 export type AttemptUncheckedCreateWithoutTestInput = {
@@ -867,8 +867,8 @@ export type AttemptUpdateWithoutUserInput = {
   bandScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  test?: Prisma.TestUpdateOneRequiredWithoutAttemptsNestedInput
   answers?: Prisma.AttemptAnswerUpdateManyWithoutAttemptNestedInput
+  test?: Prisma.TestUpdateOneRequiredWithoutAttemptsNestedInput
 }
 
 export type AttemptUncheckedUpdateWithoutUserInput = {
@@ -920,8 +920,8 @@ export type AttemptUpdateWithoutTestInput = {
   bandScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneWithoutAttemptsNestedInput
   answers?: Prisma.AttemptAnswerUpdateManyWithoutAttemptNestedInput
+  user?: Prisma.UserUpdateOneWithoutAttemptsNestedInput
 }
 
 export type AttemptUncheckedUpdateWithoutTestInput = {
@@ -994,9 +994,9 @@ export type AttemptSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   bandScore?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.Attempt$userArgs<ExtArgs>
-  test?: boolean | Prisma.TestDefaultArgs<ExtArgs>
   answers?: boolean | Prisma.Attempt$answersArgs<ExtArgs>
+  test?: boolean | Prisma.TestDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Attempt$userArgs<ExtArgs>
   _count?: boolean | Prisma.AttemptCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["attempt"]>
 
@@ -1012,8 +1012,8 @@ export type AttemptSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   bandScore?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.Attempt$userArgs<ExtArgs>
   test?: boolean | Prisma.TestDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Attempt$userArgs<ExtArgs>
 }, ExtArgs["result"]["attempt"]>
 
 export type AttemptSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1028,8 +1028,8 @@ export type AttemptSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   bandScore?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.Attempt$userArgs<ExtArgs>
   test?: boolean | Prisma.TestDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Attempt$userArgs<ExtArgs>
 }, ExtArgs["result"]["attempt"]>
 
 export type AttemptSelectScalar = {
@@ -1048,26 +1048,26 @@ export type AttemptSelectScalar = {
 
 export type AttemptOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "testId" | "startedAt" | "expiresAt" | "submittedAt" | "score" | "totalQuestions" | "bandScore" | "createdAt" | "updatedAt", ExtArgs["result"]["attempt"]>
 export type AttemptInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.Attempt$userArgs<ExtArgs>
-  test?: boolean | Prisma.TestDefaultArgs<ExtArgs>
   answers?: boolean | Prisma.Attempt$answersArgs<ExtArgs>
+  test?: boolean | Prisma.TestDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Attempt$userArgs<ExtArgs>
   _count?: boolean | Prisma.AttemptCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AttemptIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.Attempt$userArgs<ExtArgs>
   test?: boolean | Prisma.TestDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Attempt$userArgs<ExtArgs>
 }
 export type AttemptIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.Attempt$userArgs<ExtArgs>
   test?: boolean | Prisma.TestDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Attempt$userArgs<ExtArgs>
 }
 
 export type $AttemptPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Attempt"
   objects: {
-    user: Prisma.$UserPayload<ExtArgs> | null
-    test: Prisma.$TestPayload<ExtArgs>
     answers: Prisma.$AttemptAnswerPayload<ExtArgs>[]
+    test: Prisma.$TestPayload<ExtArgs>
+    user: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1475,9 +1475,9 @@ readonly fields: AttemptFieldRefs;
  */
 export interface Prisma__AttemptClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  user<T extends Prisma.Attempt$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Attempt$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  test<T extends Prisma.TestDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TestDefaultArgs<ExtArgs>>): Prisma.Prisma__TestClient<runtime.Types.Result.GetResult<Prisma.$TestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   answers<T extends Prisma.Attempt$answersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Attempt$answersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttemptAnswerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  test<T extends Prisma.TestDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TestDefaultArgs<ExtArgs>>): Prisma.Prisma__TestClient<runtime.Types.Result.GetResult<Prisma.$TestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.Attempt$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Attempt$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1919,25 +1919,6 @@ export type AttemptDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
- * Attempt.user
- */
-export type Attempt$userArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the User
-   */
-  select?: Prisma.UserSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the User
-   */
-  omit?: Prisma.UserOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.UserInclude<ExtArgs> | null
-  where?: Prisma.UserWhereInput
-}
-
-/**
  * Attempt.answers
  */
 export type Attempt$answersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1959,6 +1940,25 @@ export type Attempt$answersArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.AttemptAnswerScalarFieldEnum | Prisma.AttemptAnswerScalarFieldEnum[]
+}
+
+/**
+ * Attempt.user
+ */
+export type Attempt$userArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

@@ -5,9 +5,14 @@ import { useEffect, useRef, useState } from "react";
 type ExamTimerProps = {
   expiresAt: string;
   onExpire: () => void;
+  visible: boolean;
 };
 
-export default function ExamTimer({ expiresAt, onExpire }: ExamTimerProps) {
+export default function ExamTimer({
+  expiresAt,
+  onExpire,
+  visible,
+}: ExamTimerProps) {
   const [remainingSeconds, setRemainingSeconds] = useState(() =>
     Math.max(
       0,
@@ -49,14 +54,21 @@ export default function ExamTimer({ expiresAt, onExpire }: ExamTimerProps) {
   ).padStart(2, "0")}`;
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white px-4 py-3 shadow-sm">
-      <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-        Time remaining
-      </p>
+    <div className="flex items-center gap-space-xs rounded-[2px] border border-surface-container-highest bg-surface-container-lowest px-space-md py-1">
+      <span className="material-symbols-outlined text-[20px] text-on-surface-variant">
+        schedule
+      </span>
 
-      <p className="mt-1 font-mono text-xl font-semibold text-gray-900">
+      <span
+        className="text-timer-display tracking-wider text-primary"
+        style={{ visibility: visible ? "visible" : "hidden" }}
+      >
         {formattedTime}
-      </p>
+      </span>
+
+      <span className="ml-1 text-label-sm uppercase text-on-surface-variant">
+        Remaining
+      </span>
     </div>
   );
 }

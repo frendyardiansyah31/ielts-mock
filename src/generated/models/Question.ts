@@ -244,9 +244,9 @@ export type QuestionWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Question"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Question"> | Date | string
   questionData?: Prisma.JsonNullableFilter<"Question">
-  questionGroup?: Prisma.XOR<Prisma.QuestionGroupScalarRelationFilter, Prisma.QuestionGroupWhereInput>
-  options?: Prisma.OptionListRelationFilter
   answers?: Prisma.AttemptAnswerListRelationFilter
+  options?: Prisma.OptionListRelationFilter
+  questionGroup?: Prisma.XOR<Prisma.QuestionGroupScalarRelationFilter, Prisma.QuestionGroupWhereInput>
 }
 
 export type QuestionOrderByWithRelationInput = {
@@ -258,9 +258,9 @@ export type QuestionOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   questionData?: Prisma.SortOrderInput | Prisma.SortOrder
-  questionGroup?: Prisma.QuestionGroupOrderByWithRelationInput
-  options?: Prisma.OptionOrderByRelationAggregateInput
   answers?: Prisma.AttemptAnswerOrderByRelationAggregateInput
+  options?: Prisma.OptionOrderByRelationAggregateInput
+  questionGroup?: Prisma.QuestionGroupOrderByWithRelationInput
 }
 
 export type QuestionWhereUniqueInput = Prisma.AtLeast<{
@@ -275,9 +275,9 @@ export type QuestionWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Question"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Question"> | Date | string
   questionData?: Prisma.JsonNullableFilter<"Question">
-  questionGroup?: Prisma.XOR<Prisma.QuestionGroupScalarRelationFilter, Prisma.QuestionGroupWhereInput>
-  options?: Prisma.OptionListRelationFilter
   answers?: Prisma.AttemptAnswerListRelationFilter
+  options?: Prisma.OptionListRelationFilter
+  questionGroup?: Prisma.XOR<Prisma.QuestionGroupScalarRelationFilter, Prisma.QuestionGroupWhereInput>
 }, "id">
 
 export type QuestionOrderByWithAggregationInput = {
@@ -317,9 +317,9 @@ export type QuestionCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  questionGroup: Prisma.QuestionGroupCreateNestedOneWithoutQuestionsInput
-  options?: Prisma.OptionCreateNestedManyWithoutQuestionInput
   answers?: Prisma.AttemptAnswerCreateNestedManyWithoutQuestionInput
+  options?: Prisma.OptionCreateNestedManyWithoutQuestionInput
+  questionGroup: Prisma.QuestionGroupCreateNestedOneWithoutQuestionsInput
 }
 
 export type QuestionUncheckedCreateInput = {
@@ -331,8 +331,8 @@ export type QuestionUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  options?: Prisma.OptionUncheckedCreateNestedManyWithoutQuestionInput
   answers?: Prisma.AttemptAnswerUncheckedCreateNestedManyWithoutQuestionInput
+  options?: Prisma.OptionUncheckedCreateNestedManyWithoutQuestionInput
 }
 
 export type QuestionUpdateInput = {
@@ -342,9 +342,9 @@ export type QuestionUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  questionGroup?: Prisma.QuestionGroupUpdateOneRequiredWithoutQuestionsNestedInput
-  options?: Prisma.OptionUpdateManyWithoutQuestionNestedInput
   answers?: Prisma.AttemptAnswerUpdateManyWithoutQuestionNestedInput
+  options?: Prisma.OptionUpdateManyWithoutQuestionNestedInput
+  questionGroup?: Prisma.QuestionGroupUpdateOneRequiredWithoutQuestionsNestedInput
 }
 
 export type QuestionUncheckedUpdateInput = {
@@ -356,8 +356,8 @@ export type QuestionUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  options?: Prisma.OptionUncheckedUpdateManyWithoutQuestionNestedInput
   answers?: Prisma.AttemptAnswerUncheckedUpdateManyWithoutQuestionNestedInput
+  options?: Prisma.OptionUncheckedUpdateManyWithoutQuestionNestedInput
 }
 
 export type QuestionCreateManyInput = {
@@ -526,8 +526,8 @@ export type QuestionCreateWithoutAnswersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  questionGroup: Prisma.QuestionGroupCreateNestedOneWithoutQuestionsInput
   options?: Prisma.OptionCreateNestedManyWithoutQuestionInput
+  questionGroup: Prisma.QuestionGroupCreateNestedOneWithoutQuestionsInput
 }
 
 export type QuestionUncheckedCreateWithoutAnswersInput = {
@@ -565,8 +565,8 @@ export type QuestionUpdateWithoutAnswersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  questionGroup?: Prisma.QuestionGroupUpdateOneRequiredWithoutQuestionsNestedInput
   options?: Prisma.OptionUpdateManyWithoutQuestionNestedInput
+  questionGroup?: Prisma.QuestionGroupUpdateOneRequiredWithoutQuestionsNestedInput
 }
 
 export type QuestionUncheckedUpdateWithoutAnswersInput = {
@@ -588,8 +588,8 @@ export type QuestionCreateWithoutQuestionGroupInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  options?: Prisma.OptionCreateNestedManyWithoutQuestionInput
   answers?: Prisma.AttemptAnswerCreateNestedManyWithoutQuestionInput
+  options?: Prisma.OptionCreateNestedManyWithoutQuestionInput
 }
 
 export type QuestionUncheckedCreateWithoutQuestionGroupInput = {
@@ -600,8 +600,8 @@ export type QuestionUncheckedCreateWithoutQuestionGroupInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  options?: Prisma.OptionUncheckedCreateNestedManyWithoutQuestionInput
   answers?: Prisma.AttemptAnswerUncheckedCreateNestedManyWithoutQuestionInput
+  options?: Prisma.OptionUncheckedCreateNestedManyWithoutQuestionInput
 }
 
 export type QuestionCreateOrConnectWithoutQuestionGroupInput = {
@@ -651,8 +651,8 @@ export type QuestionCreateWithoutOptionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  questionGroup: Prisma.QuestionGroupCreateNestedOneWithoutQuestionsInput
   answers?: Prisma.AttemptAnswerCreateNestedManyWithoutQuestionInput
+  questionGroup: Prisma.QuestionGroupCreateNestedOneWithoutQuestionsInput
 }
 
 export type QuestionUncheckedCreateWithoutOptionsInput = {
@@ -690,8 +690,8 @@ export type QuestionUpdateWithoutOptionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  questionGroup?: Prisma.QuestionGroupUpdateOneRequiredWithoutQuestionsNestedInput
   answers?: Prisma.AttemptAnswerUpdateManyWithoutQuestionNestedInput
+  questionGroup?: Prisma.QuestionGroupUpdateOneRequiredWithoutQuestionsNestedInput
 }
 
 export type QuestionUncheckedUpdateWithoutOptionsInput = {
@@ -723,8 +723,8 @@ export type QuestionUpdateWithoutQuestionGroupInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  options?: Prisma.OptionUpdateManyWithoutQuestionNestedInput
   answers?: Prisma.AttemptAnswerUpdateManyWithoutQuestionNestedInput
+  options?: Prisma.OptionUpdateManyWithoutQuestionNestedInput
 }
 
 export type QuestionUncheckedUpdateWithoutQuestionGroupInput = {
@@ -735,8 +735,8 @@ export type QuestionUncheckedUpdateWithoutQuestionGroupInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  options?: Prisma.OptionUncheckedUpdateManyWithoutQuestionNestedInput
   answers?: Prisma.AttemptAnswerUncheckedUpdateManyWithoutQuestionNestedInput
+  options?: Prisma.OptionUncheckedUpdateManyWithoutQuestionNestedInput
 }
 
 export type QuestionUncheckedUpdateManyWithoutQuestionGroupInput = {
@@ -755,13 +755,13 @@ export type QuestionUncheckedUpdateManyWithoutQuestionGroupInput = {
  */
 
 export type QuestionCountOutputType = {
-  options: number
   answers: number
+  options: number
 }
 
 export type QuestionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  options?: boolean | QuestionCountOutputTypeCountOptionsArgs
   answers?: boolean | QuestionCountOutputTypeCountAnswersArgs
+  options?: boolean | QuestionCountOutputTypeCountOptionsArgs
 }
 
 /**
@@ -777,15 +777,15 @@ export type QuestionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ext
 /**
  * QuestionCountOutputType without action
  */
-export type QuestionCountOutputTypeCountOptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.OptionWhereInput
+export type QuestionCountOutputTypeCountAnswersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AttemptAnswerWhereInput
 }
 
 /**
  * QuestionCountOutputType without action
  */
-export type QuestionCountOutputTypeCountAnswersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.AttemptAnswerWhereInput
+export type QuestionCountOutputTypeCountOptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OptionWhereInput
 }
 
 
@@ -798,9 +798,9 @@ export type QuestionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   createdAt?: boolean
   updatedAt?: boolean
   questionData?: boolean
-  questionGroup?: boolean | Prisma.QuestionGroupDefaultArgs<ExtArgs>
-  options?: boolean | Prisma.Question$optionsArgs<ExtArgs>
   answers?: boolean | Prisma.Question$answersArgs<ExtArgs>
+  options?: boolean | Prisma.Question$optionsArgs<ExtArgs>
+  questionGroup?: boolean | Prisma.QuestionGroupDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.QuestionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["question"]>
 
@@ -841,9 +841,9 @@ export type QuestionSelectScalar = {
 
 export type QuestionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "questionGroupId" | "questionText" | "explanation" | "sortOrder" | "createdAt" | "updatedAt" | "questionData", ExtArgs["result"]["question"]>
 export type QuestionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  questionGroup?: boolean | Prisma.QuestionGroupDefaultArgs<ExtArgs>
-  options?: boolean | Prisma.Question$optionsArgs<ExtArgs>
   answers?: boolean | Prisma.Question$answersArgs<ExtArgs>
+  options?: boolean | Prisma.Question$optionsArgs<ExtArgs>
+  questionGroup?: boolean | Prisma.QuestionGroupDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.QuestionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type QuestionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -856,9 +856,9 @@ export type QuestionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
 export type $QuestionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Question"
   objects: {
-    questionGroup: Prisma.$QuestionGroupPayload<ExtArgs>
-    options: Prisma.$OptionPayload<ExtArgs>[]
     answers: Prisma.$AttemptAnswerPayload<ExtArgs>[]
+    options: Prisma.$OptionPayload<ExtArgs>[]
+    questionGroup: Prisma.$QuestionGroupPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1263,9 +1263,9 @@ readonly fields: QuestionFieldRefs;
  */
 export interface Prisma__QuestionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  questionGroup<T extends Prisma.QuestionGroupDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuestionGroupDefaultArgs<ExtArgs>>): Prisma.Prisma__QuestionGroupClient<runtime.Types.Result.GetResult<Prisma.$QuestionGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  options<T extends Prisma.Question$optionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Question$optionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   answers<T extends Prisma.Question$answersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Question$answersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttemptAnswerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  options<T extends Prisma.Question$optionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Question$optionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  questionGroup<T extends Prisma.QuestionGroupDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuestionGroupDefaultArgs<ExtArgs>>): Prisma.Prisma__QuestionGroupClient<runtime.Types.Result.GetResult<Prisma.$QuestionGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1704,30 +1704,6 @@ export type QuestionDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
- * Question.options
- */
-export type Question$optionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Option
-   */
-  select?: Prisma.OptionSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Option
-   */
-  omit?: Prisma.OptionOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.OptionInclude<ExtArgs> | null
-  where?: Prisma.OptionWhereInput
-  orderBy?: Prisma.OptionOrderByWithRelationInput | Prisma.OptionOrderByWithRelationInput[]
-  cursor?: Prisma.OptionWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.OptionScalarFieldEnum | Prisma.OptionScalarFieldEnum[]
-}
-
-/**
  * Question.answers
  */
 export type Question$answersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1749,6 +1725,30 @@ export type Question$answersArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.AttemptAnswerScalarFieldEnum | Prisma.AttemptAnswerScalarFieldEnum[]
+}
+
+/**
+ * Question.options
+ */
+export type Question$optionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Option
+   */
+  select?: Prisma.OptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Option
+   */
+  omit?: Prisma.OptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OptionInclude<ExtArgs> | null
+  where?: Prisma.OptionWhereInput
+  orderBy?: Prisma.OptionOrderByWithRelationInput | Prisma.OptionOrderByWithRelationInput[]
+  cursor?: Prisma.OptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OptionScalarFieldEnum | Prisma.OptionScalarFieldEnum[]
 }
 
 /**

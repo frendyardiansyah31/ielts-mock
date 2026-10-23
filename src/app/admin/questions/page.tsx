@@ -1,14 +1,6 @@
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/client";
+import { prisma } from "@/lib/prisma";
 import QuestionForm from "./QuestionForm";
 import { createQuestion } from "./actions";
-
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
-});
-
-const prisma = new PrismaClient({ adapter });
 
 export default async function QuestionsPage() {
   const [questions, passages] = await Promise.all([

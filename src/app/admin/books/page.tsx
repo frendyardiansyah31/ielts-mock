@@ -1,15 +1,7 @@
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/client";
+import { prisma } from "@/lib/prisma";
 import BookForm from "./BookForm";
 import { createBook } from "./actions";
 import DeleteBookButton from "./DeleteBookButton";
-
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
-});
-
-const prisma = new PrismaClient({ adapter });
 
 export default async function BooksPage() {
   const books = await prisma.book.findMany({

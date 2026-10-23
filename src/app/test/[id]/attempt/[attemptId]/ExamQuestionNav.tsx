@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 type QuestionNavItem = {
   questionId: number;
   questionNumber: number;
@@ -12,6 +10,7 @@ type ExamQuestionNavProps = {
   questions: QuestionNavItem[];
   selectedAnswers: Record<number, string>;
   currentPassageIndex: number;
+  passageCount: number;
   onSelectQuestion: (questionId: number, passageIndex: number) => void;
   onSelectPassage: (passageIndex: number) => void;
 };
@@ -20,118 +19,107 @@ export default function ExamQuestionNav({
   questions,
   selectedAnswers,
   currentPassageIndex,
+  passageCount,
   onSelectQuestion,
   onSelectPassage,
 }: ExamQuestionNavProps) {
-  // Passage 1 open by default, Passage 2 & 3 closed.
-  const [expandedPassages, setExpandedPassages] = useState<number[]>([0]);
-
-  function togglePassage(passageIndex: number) {
-    setExpandedPassages((current) =>
-      current.includes(passageIndex)
-        ? current.filter((index) => index !== passageIndex)
-        : [...current, passageIndex],
-    );
-  }
-
-  const passageGroups = questions.reduce<Record<number, QuestionNavItem[]>>(
-    (groups, question) => {
-      if (!groups[question.passageIndex]) {
-        groups[question.passageIndex] = [];
-      }
-
-      groups[question.passageIndex].push(question);
-
-      return groups;
-    },
-    {},
+  const passageQuestions = questions.filter(
+    (question) => question.passageIndex === currentPassageIndex,
   );
 
+  const firstQuestion = passageQuestions[0]?.questionNumber ?? 0;
+  const lastQuestion =
+    passageQuestions[passageQuestions.length - 1]?.questionNumber ?? 0;
+
+  const hasPrevious = currentPassageIndex > 0;
+  const hasNext = currentPassageIndex < passageCount - 1;
+
   return (
-    <footer className="flex shrink-0 items-center gap-[15px] overflow-x-auto border-t-2 border-slate-200 bg-white px-5 py-3 whitespace-nowrap shadow-[0_-1px_5px_rgba(0,0,0,0.05)]">
-      {Object.entries(passageGroups).map(
-        ([passageIndexString, passageQuestions]) => {
-          const passageIndex = Number(passageIndexString);
+    <footer className="fixed bottom-0 left-0 right-0 z-50 border-t border-surface-container-highest bg-surface-container-low">
+      <div className="flex h-16 w-full items-center justify-between gap-space-md px-gutter">
+        <div className="flex shrink-0 items-center gap-space-md">
+          <div className="flex flex-col">
+            <span className="text-label-md text-on-surface">
+              Part {currentPassageIndex + 1}
+            </span>
+            <span className="text-body-sm text-on-surface-variant">
+              Questions {firstQuestion} - {lastQuestion}
+            </span>
+          </div>
 
-          const isExpanded = expandedPassages.includes(passageIndex);
+          <span className="rounded-[2px] bg-surface-container-highest px-space-sm py-0.5 text-label-sm text-on-surface">
+            Passage {currentPassageIndex + 1} of {passageCount}
+          </span>
+        </div>
 
-          const isCurrentPassage = currentPassageIndex === passageIndex;
+        <nav className="flex items-center gap-1.5 overflow-x-auto px-space-xs py-1">
+          {passageQuestions.map((question) => {
+            const isAnswered =
+              selectedAnswers[question.questionId] !== undefined;
 
-          const firstQuestion = passageQuestions[0]?.questionNumber ?? 0;
-
-          const lastQuestion =
-            passageQuestions[passageQuestions.length - 1]?.questionNumber ?? 0;
-
-          return (
-            <div
-              key={passageIndex}
-              className={`flex shrink-0 flex-row items-center rounded-lg border p-1 transition-colors duration-300 ${
-                isCurrentPassage
-                  ? "border-slate-300 bg-slate-50"
-                  : "border-slate-200 bg-slate-50"
-              } hover:bg-slate-100`}
-            >
-              {/* Passage header */}
+            return (
               <button
+                key={question.questionId}
                 type="button"
-                onClick={() => {
-                  togglePassage(passageIndex);
-                  onSelectPassage(passageIndex);
-                }}
-                className="z-10 flex shrink-0 cursor-pointer select-none items-center gap-2 rounded-md border border-slate-300 bg-white px-[14px] py-[6px] text-[0.9rem] font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
-              >
-                <span>
-                  Passage {passageIndex + 1} ({firstQuestion}-{lastQuestion})
-                </span>
-
-                <span className="text-xs text-slate-500">
-                  <span
-                    className={`inline-block transition-transform duration-300 ${
-                      isExpanded ? "rotate-180" : "rotate-0"
-                    }`}
-                  >
-                    ▶
-                  </span>
-                </span>
-              </button>
-
-              {/* Question numbers */}
-              <div
-                className={`flex flex-row items-center gap-[6px] overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-                  isExpanded
-                    ? "ml-2 mr-1 max-w-[600px] opacity-100"
-                    : "ml-0 mr-0 max-w-0 opacity-0"
+                onClick={() =>
+                  onSelectQuestion(question.questionId, question.passageIndex)
+                }
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] text-question-index transition-colors ${
+                  isAnswered
+                    ? "bg-inverse-surface text-inverse-on-surface"
+                    : "border border-surface-container-highest bg-surface-container-lowest text-on-surface"
                 }`}
               >
-                {passageQuestions.map((question) => {
-                  const isAnswered =
-                    selectedAnswers[question.questionId] !== undefined;
+                {question.questionNumber}
+              </button>
+            );
+          })}
+        </nav>
 
-                  return (
-                    <button
-                      key={question.questionId}
-                      type="button"
-                      onClick={() =>
-                        onSelectQuestion(
-                          question.questionId,
-                          question.passageIndex,
-                        )
-                      }
-                      className={`flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded border text-[0.85rem] font-medium transition-all duration-200 ${
-                        isAnswered
-                          ? "border-slate-400 bg-slate-100 text-slate-900"
-                          : "border-slate-300 bg-white text-slate-700 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-500"
-                      }`}
-                    >
-                      {question.questionNumber}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        },
-      )}
+        <div className="flex shrink-0 items-center gap-space-xs">
+          <button
+            type="button"
+            disabled={!hasPrevious}
+            onClick={() => onSelectPassage(currentPassageIndex - 1)}
+            className={`flex items-center gap-1 rounded-[2px] border border-surface-container-highest bg-surface-container-lowest px-space-md py-1.5 text-label-md ${
+              hasPrevious
+                ? "text-on-surface transition-colors hover:bg-surface-container"
+                : "cursor-not-allowed text-outline-variant opacity-50"
+            }`}
+          >
+            <span className="material-symbols-outlined text-[18px]">
+              arrow_back
+            </span>
+            Passage
+          </button>
+
+          <button
+            type="button"
+            disabled={!hasNext}
+            onClick={() => onSelectPassage(currentPassageIndex + 1)}
+            className={`flex items-center gap-1 rounded-[2px] border border-surface-container-highest bg-surface-container-lowest px-space-md py-1.5 text-label-md ${
+              hasNext
+                ? "text-on-surface transition-colors hover:bg-surface-container"
+                : "cursor-not-allowed text-outline-variant opacity-50"
+            }`}
+          >
+            Passage
+            <span className="material-symbols-outlined text-[18px]">
+              arrow_forward
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="ml-space-xs flex items-center gap-1 rounded-[2px] bg-surface-container-highest px-space-md py-1.5 text-label-md text-on-surface transition-colors hover:bg-surface-container"
+          >
+            <span className="material-symbols-outlined text-[18px]">
+              checklist
+            </span>
+            Review
+          </button>
+        </div>
+      </div>
     </footer>
   );
 }

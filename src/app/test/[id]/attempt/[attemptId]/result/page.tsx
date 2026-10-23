@@ -1,13 +1,10 @@
-import "dotenv/config";
 import { notFound } from "next/navigation";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/client";
-
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
-});
-
-const prisma = new PrismaClient({ adapter });
+import { prisma } from "@/lib/prisma";
+import {
+  getAcceptedAnswers,
+  SUMMARY_COMPLETION_TEXT_TYPE,
+  SUMMARY_COMPLETION_TYPE,
+} from "@/lib/summaryCompletion";
 
 type ResultPageProps = {
   params: Promise<{
@@ -79,6 +76,7 @@ export default async function ResultPage({ params }: ResultPageProps) {
       group.questions.map((question) => ({
         ...question,
         groupType: group.type,
+        groupQuestionData: group.questionData,
       })),
     ),
   );
@@ -169,6 +167,81 @@ export default async function ResultPage({ params }: ResultPageProps) {
                     ? attemptAnswer.answer
                     : "Not answered";
                 correctAnswer = correctTFNG ?? "-";
+              }
+
+              if (
+                question.groupType === "matching_headings" ||
+                question.groupType === SUMMARY_COMPLETION_TYPE
+              ) {
+                const choiceListKey =
+                  question.groupType === "matching_headings"
+                    ? "headings"
+                    : "wordBank";
+
+                const questionData = question.questionData;
+
+                const correctHeadingId =
+                  typeof questionData === "object" &&
+                  questionData !== null &&
+                  !Array.isArray(questionData) &&
+                  "correctAnswer" in questionData &&
+                  typeof questionData.correctAnswer === "string"
+                    ? questionData.correctAnswer
+                    : null;
+
+                const groupQuestionData = question.groupQuestionData;
+
+                const headings =
+                  typeof groupQuestionData === "object" &&
+                  groupQuestionData !== null &&
+                  !Array.isArray(groupQuestionData) &&
+                  choiceListKey in groupQuestionData &&
+                  Array.isArray(groupQuestionData[choiceListKey])
+                    ? groupQuestionData[choiceListKey].filter(
+                        (
+                          heading,
+                        ): heading is {
+                          id: string;
+                          label: string;
+                          text: string;
+                        } =>
+                          typeof heading === "object" &&
+                          heading !== null &&
+                          "id" in heading &&
+                          typeof heading.id === "string" &&
+                          "label" in heading &&
+                          typeof heading.label === "string" &&
+                          "text" in heading &&
+                          typeof heading.text === "string",
+                      )
+                    : [];
+
+                const selectedHeading = headings.find(
+                  (heading) => heading.id === attemptAnswer?.answer,
+                );
+
+                const correctHeading = headings.find(
+                  (heading) => heading.id === correctHeadingId,
+                );
+
+                yourAnswer = selectedHeading
+                  ? `${selectedHeading.label}. ${selectedHeading.text}`
+                  : "Not answered";
+
+                correctAnswer = correctHeading
+                  ? `${correctHeading.label}. ${correctHeading.text}`
+                  : "-";
+              }
+
+              if (question.groupType === SUMMARY_COMPLETION_TEXT_TYPE) {
+                yourAnswer =
+                  typeof attemptAnswer?.answer === "string" &&
+                  attemptAnswer.answer
+                    ? attemptAnswer.answer
+                    : "Not answered";
+
+                correctAnswer =
+                  getAcceptedAnswers(question.questionData).join(" / ") || "-";
               }
 
               return (

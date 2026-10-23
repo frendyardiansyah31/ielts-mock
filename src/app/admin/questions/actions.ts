@@ -1,15 +1,7 @@
 "use server";
 
-import "dotenv/config";
 import { revalidatePath } from "next/cache";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/client";
-
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
-});
-
-const prisma = new PrismaClient({ adapter });
+import { prisma } from "@/lib/prisma";
 
 export type QuestionActionState = {
   success: boolean;

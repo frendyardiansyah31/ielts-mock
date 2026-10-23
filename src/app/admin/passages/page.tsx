@@ -1,16 +1,8 @@
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/client";
+import { prisma } from "@/lib/prisma";
 import PassageForm from "./PassageForm";
 import { createPassage } from "./actions";
 import Link from "next/link";
 import DeletePassageButton from "./DeletePassageButton";
-
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
-});
-
-const prisma = new PrismaClient({ adapter });
 
 export default async function PassagesPage() {
   const [passages, tests] = await Promise.all([

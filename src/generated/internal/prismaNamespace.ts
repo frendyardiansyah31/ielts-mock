@@ -1201,10 +1201,10 @@ export const PassageScalarFieldEnum = {
   testId: 'testId',
   title: 'title',
   content: 'content',
-  contentBlocks: 'contentBlocks',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  contentBlocks: 'contentBlocks'
 } as const
 
 export type PassageScalarFieldEnum = (typeof PassageScalarFieldEnum)[keyof typeof PassageScalarFieldEnum]

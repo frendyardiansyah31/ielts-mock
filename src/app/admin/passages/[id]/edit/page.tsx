@@ -1,15 +1,7 @@
-import "dotenv/config";
 import { notFound } from "next/navigation";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/client";
+import { prisma } from "@/lib/prisma";
 import QuestionGroupForm from "@/app/admin/passages/[id]/QuestionGroupForm";
 import { updateQuestionGroup } from "@/app/admin/passages/actions";
-
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
-});
-
-const prisma = new PrismaClient({ adapter });
 
 type EditQuestionGroupPageProps = {
   params: Promise<{
@@ -94,6 +86,7 @@ export default async function EditQuestionGroupPage({
       <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
         <QuestionGroupForm
           action={updateQuestionGroup.bind(null, questionGroup.id)}
+          type={questionGroup.type}
           submitLabel="Save changes"
           initialQuestions={initialQuestions}
           initialInstructions={questionGroup.instructions}

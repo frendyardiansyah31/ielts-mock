@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 import type { PassageActionState } from "./actions";
 import PassageContentEditor from "./PassageContentEditor";
+import { parsePassageBlocks } from "@/lib/passageParser";
+import type { PassageBlock } from "@/types/passage";
 
 type TestOption = {
   id: number;
@@ -10,12 +12,6 @@ type TestOption = {
   book: {
     name: string;
   };
-};
-
-type PassageContentBlock = {
-  id: string;
-  label: string;
-  content: string;
 };
 
 type PassageFormProps = {
@@ -27,7 +23,7 @@ type PassageFormProps = {
   initialTestId?: number;
   initialTitle?: string;
   initialContent?: string;
-  initialContentBlocks?: PassageContentBlock[];
+  initialContentBlocks?: PassageBlock[];
   initialSortOrder?: number;
   submitLabel: string;
 };
@@ -43,11 +39,14 @@ export default function PassageForm({
   initialTestId,
   initialTitle = "",
   initialContent = "",
+  initialContentBlocks = [],
   initialSortOrder = 1,
   submitLabel,
 }: PassageFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
-  const [contentBlocks, setContentBlocks] = useState<PassageContentBlock[]>([]);
+  const [content, setContent] = useState(initialContent);
+  const [contentBlocks, setContentBlocks] =
+    useState<PassageBlock[]>(initialContentBlocks);
 
   return (
     <form action={formAction} className="space-y-5">
@@ -121,10 +120,21 @@ export default function PassageForm({
           name="content"
           rows={16}
           defaultValue={initialContent}
+          onChange={(event) => setContent(event.target.value)}
           required
           placeholder="Paste the reading passage here..."
           className="w-full resize-y rounded-lg border border-gray-300 px-3 py-2.5 text-sm leading-6 text-gray-900 outline-none placeholder:text-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
         />
+        <button
+          type="button"
+          onClick={() => {
+            const parsedBlocks = parsePassageBlocks(content);
+            setContentBlocks(parsedBlocks);
+          }}
+          className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          Parse Sections
+        </button>
       </div>
       <div>
         <div className="mb-3">

@@ -228,9 +228,9 @@ export type TestWhereInput = {
   description?: Prisma.StringNullableFilter<"Test"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Test"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Test"> | Date | string
-  book?: Prisma.XOR<Prisma.BookScalarRelationFilter, Prisma.BookWhereInput>
-  passages?: Prisma.PassageListRelationFilter
   attempts?: Prisma.AttemptListRelationFilter
+  passages?: Prisma.PassageListRelationFilter
+  book?: Prisma.XOR<Prisma.BookScalarRelationFilter, Prisma.BookWhereInput>
 }
 
 export type TestOrderByWithRelationInput = {
@@ -240,9 +240,9 @@ export type TestOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  book?: Prisma.BookOrderByWithRelationInput
-  passages?: Prisma.PassageOrderByRelationAggregateInput
   attempts?: Prisma.AttemptOrderByRelationAggregateInput
+  passages?: Prisma.PassageOrderByRelationAggregateInput
+  book?: Prisma.BookOrderByWithRelationInput
 }
 
 export type TestWhereUniqueInput = Prisma.AtLeast<{
@@ -255,9 +255,9 @@ export type TestWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Test"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Test"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Test"> | Date | string
-  book?: Prisma.XOR<Prisma.BookScalarRelationFilter, Prisma.BookWhereInput>
-  passages?: Prisma.PassageListRelationFilter
   attempts?: Prisma.AttemptListRelationFilter
+  passages?: Prisma.PassageListRelationFilter
+  book?: Prisma.XOR<Prisma.BookScalarRelationFilter, Prisma.BookWhereInput>
 }, "id">
 
 export type TestOrderByWithAggregationInput = {
@@ -291,9 +291,9 @@ export type TestCreateInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  book: Prisma.BookCreateNestedOneWithoutTestsInput
-  passages?: Prisma.PassageCreateNestedManyWithoutTestInput
   attempts?: Prisma.AttemptCreateNestedManyWithoutTestInput
+  passages?: Prisma.PassageCreateNestedManyWithoutTestInput
+  book: Prisma.BookCreateNestedOneWithoutTestsInput
 }
 
 export type TestUncheckedCreateInput = {
@@ -303,8 +303,8 @@ export type TestUncheckedCreateInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  passages?: Prisma.PassageUncheckedCreateNestedManyWithoutTestInput
   attempts?: Prisma.AttemptUncheckedCreateNestedManyWithoutTestInput
+  passages?: Prisma.PassageUncheckedCreateNestedManyWithoutTestInput
 }
 
 export type TestUpdateInput = {
@@ -312,9 +312,9 @@ export type TestUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  book?: Prisma.BookUpdateOneRequiredWithoutTestsNestedInput
-  passages?: Prisma.PassageUpdateManyWithoutTestNestedInput
   attempts?: Prisma.AttemptUpdateManyWithoutTestNestedInput
+  passages?: Prisma.PassageUpdateManyWithoutTestNestedInput
+  book?: Prisma.BookUpdateOneRequiredWithoutTestsNestedInput
 }
 
 export type TestUncheckedUpdateInput = {
@@ -324,8 +324,8 @@ export type TestUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  passages?: Prisma.PassageUncheckedUpdateManyWithoutTestNestedInput
   attempts?: Prisma.AttemptUncheckedUpdateManyWithoutTestNestedInput
+  passages?: Prisma.PassageUncheckedUpdateManyWithoutTestNestedInput
 }
 
 export type TestCreateManyInput = {
@@ -480,8 +480,8 @@ export type TestCreateWithoutAttemptsInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  book: Prisma.BookCreateNestedOneWithoutTestsInput
   passages?: Prisma.PassageCreateNestedManyWithoutTestInput
+  book: Prisma.BookCreateNestedOneWithoutTestsInput
 }
 
 export type TestUncheckedCreateWithoutAttemptsInput = {
@@ -515,8 +515,8 @@ export type TestUpdateWithoutAttemptsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  book?: Prisma.BookUpdateOneRequiredWithoutTestsNestedInput
   passages?: Prisma.PassageUpdateManyWithoutTestNestedInput
+  book?: Prisma.BookUpdateOneRequiredWithoutTestsNestedInput
 }
 
 export type TestUncheckedUpdateWithoutAttemptsInput = {
@@ -534,8 +534,8 @@ export type TestCreateWithoutBookInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  passages?: Prisma.PassageCreateNestedManyWithoutTestInput
   attempts?: Prisma.AttemptCreateNestedManyWithoutTestInput
+  passages?: Prisma.PassageCreateNestedManyWithoutTestInput
 }
 
 export type TestUncheckedCreateWithoutBookInput = {
@@ -544,8 +544,8 @@ export type TestUncheckedCreateWithoutBookInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  passages?: Prisma.PassageUncheckedCreateNestedManyWithoutTestInput
   attempts?: Prisma.AttemptUncheckedCreateNestedManyWithoutTestInput
+  passages?: Prisma.PassageUncheckedCreateNestedManyWithoutTestInput
 }
 
 export type TestCreateOrConnectWithoutBookInput = {
@@ -591,8 +591,8 @@ export type TestCreateWithoutPassagesInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  book: Prisma.BookCreateNestedOneWithoutTestsInput
   attempts?: Prisma.AttemptCreateNestedManyWithoutTestInput
+  book: Prisma.BookCreateNestedOneWithoutTestsInput
 }
 
 export type TestUncheckedCreateWithoutPassagesInput = {
@@ -626,8 +626,8 @@ export type TestUpdateWithoutPassagesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  book?: Prisma.BookUpdateOneRequiredWithoutTestsNestedInput
   attempts?: Prisma.AttemptUpdateManyWithoutTestNestedInput
+  book?: Prisma.BookUpdateOneRequiredWithoutTestsNestedInput
 }
 
 export type TestUncheckedUpdateWithoutPassagesInput = {
@@ -653,8 +653,8 @@ export type TestUpdateWithoutBookInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  passages?: Prisma.PassageUpdateManyWithoutTestNestedInput
   attempts?: Prisma.AttemptUpdateManyWithoutTestNestedInput
+  passages?: Prisma.PassageUpdateManyWithoutTestNestedInput
 }
 
 export type TestUncheckedUpdateWithoutBookInput = {
@@ -663,8 +663,8 @@ export type TestUncheckedUpdateWithoutBookInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  passages?: Prisma.PassageUncheckedUpdateManyWithoutTestNestedInput
   attempts?: Prisma.AttemptUncheckedUpdateManyWithoutTestNestedInput
+  passages?: Prisma.PassageUncheckedUpdateManyWithoutTestNestedInput
 }
 
 export type TestUncheckedUpdateManyWithoutBookInput = {
@@ -681,13 +681,13 @@ export type TestUncheckedUpdateManyWithoutBookInput = {
  */
 
 export type TestCountOutputType = {
-  passages: number
   attempts: number
+  passages: number
 }
 
 export type TestCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  passages?: boolean | TestCountOutputTypeCountPassagesArgs
   attempts?: boolean | TestCountOutputTypeCountAttemptsArgs
+  passages?: boolean | TestCountOutputTypeCountPassagesArgs
 }
 
 /**
@@ -703,15 +703,15 @@ export type TestCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
 /**
  * TestCountOutputType without action
  */
-export type TestCountOutputTypeCountPassagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PassageWhereInput
+export type TestCountOutputTypeCountAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AttemptWhereInput
 }
 
 /**
  * TestCountOutputType without action
  */
-export type TestCountOutputTypeCountAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.AttemptWhereInput
+export type TestCountOutputTypeCountPassagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PassageWhereInput
 }
 
 
@@ -722,9 +722,9 @@ export type TestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   description?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  book?: boolean | Prisma.BookDefaultArgs<ExtArgs>
-  passages?: boolean | Prisma.Test$passagesArgs<ExtArgs>
   attempts?: boolean | Prisma.Test$attemptsArgs<ExtArgs>
+  passages?: boolean | Prisma.Test$passagesArgs<ExtArgs>
+  book?: boolean | Prisma.BookDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.TestCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["test"]>
 
@@ -759,9 +759,9 @@ export type TestSelectScalar = {
 
 export type TestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookId" | "name" | "description" | "createdAt" | "updatedAt", ExtArgs["result"]["test"]>
 export type TestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  book?: boolean | Prisma.BookDefaultArgs<ExtArgs>
-  passages?: boolean | Prisma.Test$passagesArgs<ExtArgs>
   attempts?: boolean | Prisma.Test$attemptsArgs<ExtArgs>
+  passages?: boolean | Prisma.Test$passagesArgs<ExtArgs>
+  book?: boolean | Prisma.BookDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.TestCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -774,9 +774,9 @@ export type TestIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type $TestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Test"
   objects: {
-    book: Prisma.$BookPayload<ExtArgs>
-    passages: Prisma.$PassagePayload<ExtArgs>[]
     attempts: Prisma.$AttemptPayload<ExtArgs>[]
+    passages: Prisma.$PassagePayload<ExtArgs>[]
+    book: Prisma.$BookPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1179,9 +1179,9 @@ readonly fields: TestFieldRefs;
  */
 export interface Prisma__TestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  book<T extends Prisma.BookDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BookDefaultArgs<ExtArgs>>): Prisma.Prisma__BookClient<runtime.Types.Result.GetResult<Prisma.$BookPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  passages<T extends Prisma.Test$passagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Test$passagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PassagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attempts<T extends Prisma.Test$attemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Test$attemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  passages<T extends Prisma.Test$passagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Test$passagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PassagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  book<T extends Prisma.BookDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BookDefaultArgs<ExtArgs>>): Prisma.Prisma__BookClient<runtime.Types.Result.GetResult<Prisma.$BookPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1618,30 +1618,6 @@ export type TestDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
- * Test.passages
- */
-export type Test$passagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Passage
-   */
-  select?: Prisma.PassageSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Passage
-   */
-  omit?: Prisma.PassageOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PassageInclude<ExtArgs> | null
-  where?: Prisma.PassageWhereInput
-  orderBy?: Prisma.PassageOrderByWithRelationInput | Prisma.PassageOrderByWithRelationInput[]
-  cursor?: Prisma.PassageWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.PassageScalarFieldEnum | Prisma.PassageScalarFieldEnum[]
-}
-
-/**
  * Test.attempts
  */
 export type Test$attemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1663,6 +1639,30 @@ export type Test$attemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.AttemptScalarFieldEnum | Prisma.AttemptScalarFieldEnum[]
+}
+
+/**
+ * Test.passages
+ */
+export type Test$passagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Passage
+   */
+  select?: Prisma.PassageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Passage
+   */
+  omit?: Prisma.PassageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PassageInclude<ExtArgs> | null
+  where?: Prisma.PassageWhereInput
+  orderBy?: Prisma.PassageOrderByWithRelationInput | Prisma.PassageOrderByWithRelationInput[]
+  cursor?: Prisma.PassageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PassageScalarFieldEnum | Prisma.PassageScalarFieldEnum[]
 }
 
 /**
