@@ -6,6 +6,7 @@ import ExamTimer from "./ExamTimer";
 import ExamQuestionNav from "./ExamQuestionNav";
 import {
   isTypedQuestionType,
+  MATCHING_INFORMATION_TYPE,
   SENTENCE_BLANK,
   SENTENCE_COMPLETION_TYPE,
   SHORT_ANSWER_TYPE,
@@ -401,6 +402,8 @@ function getGroupTitle(type: string) {
       return "Summary Completion";
     case SUMMARY_COMPLETION_TYPE:
       return "Summary Completion";
+    case MATCHING_INFORMATION_TYPE:
+      return "Matching Information";
     case SENTENCE_COMPLETION_TYPE:
       return "Sentence Completion";
     case SHORT_ANSWER_TYPE:
@@ -1065,6 +1068,7 @@ export default function ExamClient({
                 const isSummary = group.type === SUMMARY_COMPLETION_TYPE;
                 const isTyped = group.type === SUMMARY_COMPLETION_TEXT_TYPE;
                 const isShortAnswer = isTypedQuestionType(group.type);
+                const isMatchingInfo = group.type === MATCHING_INFORMATION_TYPE;
                 const isChoiceGroup = isMatching || isSummary;
 
                 const headings = getOptionList(
@@ -1109,7 +1113,7 @@ export default function ExamClient({
                         </h2>
                       </div>
 
-                      {(isChoiceGroup || isTyped || isShortAnswer) && (
+                      {(isChoiceGroup || isTyped || isShortAnswer || isMatchingInfo) && (
                         <div className="flex items-center gap-space-xs">
                           <span
                             className={`rounded-[2px] px-space-sm py-1 text-label-sm ${
@@ -1119,7 +1123,9 @@ export default function ExamClient({
                             }`}
                           >
                             {placedCount} of {groupQuestionIds.length}{" "}
-                            {isTyped || isShortAnswer ? "Answered" : "Placed"}
+                            {isTyped || isShortAnswer || isMatchingInfo
+                              ? "Answered"
+                              : "Placed"}
                           </span>
 
                           <button
@@ -1293,7 +1299,21 @@ export default function ExamClient({
                                         text: answer,
                                       }),
                                     )
-                                  : [];
+                                  : group.type === MATCHING_INFORMATION_TYPE
+                                    ? currentPassageBlocks
+                                        .filter(
+                                          (block) =>
+                                            allowReuse ||
+                                            selectedAnswers[question.id] ===
+                                              block.id ||
+                                            !placedHeadingIds.has(block.id),
+                                        )
+                                        .map((block) => ({
+                                          value: block.id,
+                                          label: `Paragraph ${block.label}`,
+                                          text: "",
+                                        }))
+                                    : [];
 
                             const isSentence =
                               group.type === SENTENCE_COMPLETION_TYPE;

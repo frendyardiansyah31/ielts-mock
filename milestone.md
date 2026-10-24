@@ -14,7 +14,7 @@
 ## M2 — Exam
 
 - [x] Test interface (split-screen exam UI from the Stitch mockup, data from DB)
-- [ ] Question types (done: TFNG, multiple choice, matching headings, summary completion with word bank, typed summary completion, short answer, sentence completion; missing: matching information, etc.)
+- [ ] Question types (done: TFNG, multiple choice, matching headings, summary completion with word bank, typed summary completion, short answer, sentence completion, matching information; missing: others)
 - [ ] Answers (held in client state only; no autosave, lost on refresh)
 - [x] Timer (server `expiresAt`, auto-submit at zero)
 - [x] Submit (server-side validation and grading in a transaction)

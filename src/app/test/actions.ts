@@ -7,6 +7,7 @@ import {
   isTypedAnswerCorrect,
   MAX_TYPED_ANSWER_LENGTH,
   isTypedQuestionType,
+  MATCHING_INFORMATION_TYPE,
   SUMMARY_COMPLETION_TEXT_TYPE,
   SUMMARY_COMPLETION_TYPE,
 } from "@/lib/summaryCompletion";
@@ -177,6 +178,65 @@ export async function submitAttempt(attemptId: number, formData: FormData) {
     }
   }
 
+  // Matching Information answers are paragraph ids of the question's passage.
+  const matchingInfoAnswersByGroup = new Map<number, Set<string>>();
+
+  for (const answer of answers) {
+    const question = questions.find((item) => item.id === answer.questionId);
+
+    if (
+      !question ||
+      question.questionGroup.type !== MATCHING_INFORMATION_TYPE ||
+      answer.answer === ""
+    ) {
+      continue;
+    }
+
+    const blocks = passageByQuestionId.get(question.id)?.contentBlocks;
+
+    const blockExists =
+      Array.isArray(blocks) &&
+      blocks.some(
+        (block) =>
+          typeof block === "object" &&
+          block !== null &&
+          !Array.isArray(block) &&
+          "id" in block &&
+          block.id === answer.answer,
+      );
+
+    if (!blockExists) {
+      throw new Error("Invalid paragraph selected for this question.");
+    }
+
+    const groupData = question.questionGroup.questionData;
+    const allowReuse =
+      typeof groupData === "object" &&
+      groupData !== null &&
+      !Array.isArray(groupData) &&
+      "allowReuse" in groupData &&
+      typeof groupData.allowReuse === "boolean"
+        ? groupData.allowReuse
+        : true;
+
+    if (allowReuse) {
+      continue;
+    }
+
+    const used =
+      matchingInfoAnswersByGroup.get(question.questionGroup.id) ??
+      new Set<string>();
+
+    if (used.has(answer.answer)) {
+      throw new Error(
+        "A paragraph cannot be used more than once in this question group.",
+      );
+    }
+
+    used.add(answer.answer);
+    matchingInfoAnswersByGroup.set(question.questionGroup.id, used);
+  }
+
   // Then, validate submitted heading IDs and reuse rules.
   for (const answer of answers) {
     const question = questions.find((item) => item.id === answer.questionId);
@@ -283,7 +343,10 @@ export async function submitAttempt(attemptId: number, formData: FormData) {
         isCorrect = correctOption?.label === answer.answer;
       }
 
-      if (question.questionGroup.type === "tfng") {
+      if (
+        question.questionGroup.type === "tfng" ||
+        question.questionGroup.type === MATCHING_INFORMATION_TYPE
+      ) {
         const questionData = question.questionData;
 
         if (

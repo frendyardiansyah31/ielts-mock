@@ -7,6 +7,7 @@ import SummaryCompletionQuestionEditor from "./SummaryCompletionQuestionEditor";
 import {
   isSummaryType,
   isTypedQuestionType,
+  MATCHING_INFORMATION_TYPE,
   SUMMARY_COMPLETION_TEXT_TYPE,
 } from "@/lib/summaryCompletion";
 import type { MatchingHeading, PassageBlock } from "@/types/passage";
@@ -40,36 +41,40 @@ export function createEmptyQuestion(type: string): QuestionDraft {
         ? {
             correctAnswer: "",
           }
-        : type === "matching_headings"
+        : type === MATCHING_INFORMATION_TYPE
           ? {
-              passageBlockId: "",
               correctAnswer: "",
             }
-          : isSummaryType(type)
+          : type === "matching_headings"
             ? {
-                blankId: "",
+                passageBlockId: "",
                 correctAnswer: "",
               }
-            : isTypedQuestionType(type)
+            : isSummaryType(type)
               ? {
+                  blankId: "",
                   correctAnswer: "",
-                  alternativeAnswers: [],
                 }
-              : {
-                  options: [
-                    {
-                      id: crypto.randomUUID(),
-                      label: "A",
-                      text: "",
-                    },
-                    {
-                      id: crypto.randomUUID(),
-                      label: "B",
-                      text: "",
-                    },
-                  ],
-                  correctAnswer: [],
-                },
+              : isTypedQuestionType(type)
+                ? {
+                    correctAnswer: "",
+                    alternativeAnswers: [],
+                  }
+                : {
+                    options: [
+                      {
+                        id: crypto.randomUUID(),
+                        label: "A",
+                        text: "",
+                      },
+                      {
+                        id: crypto.randomUUID(),
+                        label: "B",
+                        text: "",
+                      },
+                    ],
+                    correctAnswer: [],
+                  },
   };
 }
 

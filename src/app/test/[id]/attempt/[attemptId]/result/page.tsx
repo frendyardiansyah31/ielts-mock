@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import {
   getAcceptedAnswers,
   isTypedQuestionType,
+  MATCHING_INFORMATION_TYPE,
   SUMMARY_COMPLETION_TEXT_TYPE,
   SUMMARY_COMPLETION_TYPE,
 } from "@/lib/summaryCompletion";
@@ -151,7 +152,10 @@ export default async function ResultPage({ params }: ResultPageProps) {
                   : "-";
               }
 
-              if (question.groupType === "tfng") {
+              if (
+                question.groupType === "tfng" ||
+                question.groupType === MATCHING_INFORMATION_TYPE
+              ) {
                 const questionData = question.questionData;
 
                 const correctTFNG =

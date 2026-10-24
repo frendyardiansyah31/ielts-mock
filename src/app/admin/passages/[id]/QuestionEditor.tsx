@@ -6,7 +6,11 @@ import TFNGEditor from "./TFNGEditor";
 import type { PassageBlock, MatchingHeading } from "@/types/passage";
 import MatchingHeadingsQuestionEditor from "./MatchingHeadingsQuestionEditor";
 import ShortAnswerEditor from "./ShortAnswerEditor";
-import { isTypedQuestionType, SENTENCE_COMPLETION_TYPE } from "@/lib/summaryCompletion";
+import {
+  isTypedQuestionType,
+  MATCHING_INFORMATION_TYPE,
+  SENTENCE_COMPLETION_TYPE,
+} from "@/lib/summaryCompletion";
 
 type MultipleChoiceData = {
   options: {
@@ -83,7 +87,9 @@ export default function QuestionEditor({
           placeholder={
             type === SENTENCE_COMPLETION_TYPE
               ? "Enter the sentence, marking the gap with ____"
-              : "Enter the question..."
+              : type === MATCHING_INFORMATION_TYPE
+                ? "Enter the statement to locate in the passage"
+                : "Enter the question..."
           }
         />
       </div>
@@ -125,6 +131,31 @@ export default function QuestionEditor({
             })
           }
         />
+      )}
+      {type === MATCHING_INFORMATION_TYPE && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700">
+            Correct paragraph
+          </label>
+
+          <select
+            value={(question.questionData.correctAnswer as string) ?? ""}
+            onChange={(event) =>
+              onChange({
+                ...question,
+                questionData: { correctAnswer: event.target.value },
+              })
+            }
+            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          >
+            <option value="">Select paragraph</option>
+            {passageBlocks.map((block) => (
+              <option key={block.id} value={block.id}>
+                Paragraph {block.label}
+              </option>
+            ))}
+          </select>
+        </div>
       )}
       {type === "matching_headings" && (
         <MatchingHeadingsQuestionEditor

@@ -2,6 +2,7 @@ export const SUMMARY_COMPLETION_TYPE = "summary_completion_box";
 export const SUMMARY_COMPLETION_TEXT_TYPE = "summary_completion_text";
 // Standalone typed-answer questions; graded like typed summary blanks.
 export const SHORT_ANSWER_TYPE = "short_answer";
+export const MATCHING_INFORMATION_TYPE = "matching_information";
 export const SENTENCE_COMPLETION_TYPE = "sentence_completion";
 // Marks the gap inside a sentence completion stem.
 export const SENTENCE_BLANK = "____";

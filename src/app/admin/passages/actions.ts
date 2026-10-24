@@ -13,6 +13,7 @@ import z from "zod";
 import {
   getSummaryBlankIds,
   isTypedQuestionType,
+  MATCHING_INFORMATION_TYPE,
   SENTENCE_BLANK,
   SENTENCE_COMPLETION_TYPE,
   SHORT_ANSWER_TYPE,
@@ -152,6 +153,10 @@ function buildGroupData(
 ): Prisma.InputJsonObject | undefined {
   if (type === "matching_headings") {
     return { headings, allowReuse: summary.allowReuse };
+  }
+
+  if (type === MATCHING_INFORMATION_TYPE) {
+    return { allowReuse: summary.allowReuse };
   }
 
   if (type === SUMMARY_COMPLETION_TYPE) {
@@ -306,6 +311,33 @@ function validateQuestionContent(
 
       if (!paragraphExists) {
         return `Question ${index + 1} references a paragraph that does not exist in this passage.`;
+      }
+
+      continue;
+    }
+
+    if (type === MATCHING_INFORMATION_TYPE) {
+      if (!question.questionText.trim()) {
+        return `Question ${index + 1} must have a statement.`;
+      }
+
+      const parsedBlocks = PassageBlocksSchema.safeParse(contentBlocks);
+
+      if (
+        !parsedBlocks.success ||
+        !parsedBlocks.data.some((block) => block.id === correctAnswer)
+      ) {
+        return `Question ${index + 1} must have a correct paragraph from this passage.`;
+      }
+
+      const duplicateParagraph = questions.some(
+        (otherQuestion, otherIndex) =>
+          otherIndex !== index &&
+          otherQuestion.questionData.correctAnswer === correctAnswer,
+      );
+
+      if (!summary.allowReuse && duplicateParagraph) {
+        return `Question ${index + 1} uses a paragraph that another question already uses.`;
       }
 
       continue;
@@ -590,7 +622,8 @@ export async function createQuestionGroup(
     type !== SUMMARY_COMPLETION_TYPE &&
     type !== SUMMARY_COMPLETION_TEXT_TYPE &&
     type !== SHORT_ANSWER_TYPE &&
-    type !== SENTENCE_COMPLETION_TYPE
+    type !== SENTENCE_COMPLETION_TYPE &&
+    type !== MATCHING_INFORMATION_TYPE
   ) {
     return {
       success: false,
@@ -795,7 +828,8 @@ export async function updateQuestionGroup(
     type !== SUMMARY_COMPLETION_TYPE &&
     type !== SUMMARY_COMPLETION_TEXT_TYPE &&
     type !== SHORT_ANSWER_TYPE &&
-    type !== SENTENCE_COMPLETION_TYPE
+    type !== SENTENCE_COMPLETION_TYPE &&
+    type !== MATCHING_INFORMATION_TYPE
   ) {
     return {
       success: false,

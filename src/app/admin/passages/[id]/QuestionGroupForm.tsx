@@ -9,6 +9,7 @@ import QuestionGroupEditor, {
 } from "./QuestionGroupEditor";
 import type { MatchingHeading, PassageBlock } from "@/types/passage";
 import {
+  MATCHING_INFORMATION_TYPE,
   SENTENCE_COMPLETION_TYPE,
   SHORT_ANSWER_TYPE,
   SUMMARY_COMPLETION_TEXT_TYPE,
@@ -122,6 +123,9 @@ export default function QuestionGroupForm({
           <option value="multiple_choice">Multiple Choice</option>
           <option value="tfng">True / False / Not Given</option>
           <option value="matching_headings">Matching Headings</option>
+          <option value={MATCHING_INFORMATION_TYPE}>
+            Matching Information
+          </option>
           <option value={SUMMARY_COMPLETION_TYPE}>
             Summary Completion (Word Bank)
           </option>
@@ -153,7 +157,9 @@ export default function QuestionGroupForm({
                 ? "Choose the correct letter from A-H"
                 : type === SUMMARY_COMPLETION_TEXT_TYPE
                   ? "Write NO MORE THAN TWO WORDS from the passage for each answer."
-                  : type === SENTENCE_COMPLETION_TYPE
+                  : type === MATCHING_INFORMATION_TYPE
+                    ? "Which paragraph contains the following information? You may use any letter more than once."
+                    : type === SENTENCE_COMPLETION_TYPE
                     ? "Complete the sentences below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer."
                     : type === SHORT_ANSWER_TYPE
                     ? "Answer the questions below. Choose NO MORE THAN THREE WORDS AND/OR A NUMBER from the passage for each answer."
@@ -181,7 +187,9 @@ export default function QuestionGroupForm({
         />
       </div>
 
-      {(type === "matching_headings" || type === SUMMARY_COMPLETION_TYPE) && (
+      {(type === "matching_headings" ||
+        type === MATCHING_INFORMATION_TYPE ||
+        type === SUMMARY_COMPLETION_TYPE) && (
         <div className="rounded-lg border border-gray-200 p-4">
           <label className="flex items-start gap-3">
             <input
@@ -195,7 +203,9 @@ export default function QuestionGroupForm({
               <span className="block text-sm font-medium text-gray-700">
                 {type === SUMMARY_COMPLETION_TYPE
                   ? "Allow words to be reused"
-                  : "Allow headings to be reused"}
+                  : type === MATCHING_INFORMATION_TYPE
+                    ? "Allow paragraph letters to be reused"
+                    : "Allow headings to be reused"}
               </span>
 
               <span className="mt-1 block text-sm text-gray-500">
