@@ -5,6 +5,7 @@ import { submitAttempt } from "../../../actions";
 import ExamTimer from "./ExamTimer";
 import ExamQuestionNav from "./ExamQuestionNav";
 import {
+  SHORT_ANSWER_TYPE,
   splitSummaryTemplate,
   SUMMARY_COMPLETION_TEXT_TYPE,
   SUMMARY_COMPLETION_TYPE,
@@ -397,6 +398,8 @@ function getGroupTitle(type: string) {
       return "Summary Completion";
     case SUMMARY_COMPLETION_TYPE:
       return "Summary Completion";
+    case SHORT_ANSWER_TYPE:
+      return "Short Answer Questions";
     case "matching_headings":
       return "Matching Headings Exercise";
     case "tfng":
@@ -1056,6 +1059,7 @@ export default function ExamClient({
                 const isMatching = group.type === "matching_headings";
                 const isSummary = group.type === SUMMARY_COMPLETION_TYPE;
                 const isTyped = group.type === SUMMARY_COMPLETION_TEXT_TYPE;
+                const isShortAnswer = group.type === SHORT_ANSWER_TYPE;
                 const isChoiceGroup = isMatching || isSummary;
 
                 const headings = getOptionList(
@@ -1100,7 +1104,7 @@ export default function ExamClient({
                         </h2>
                       </div>
 
-                      {(isChoiceGroup || isTyped) && (
+                      {(isChoiceGroup || isTyped || isShortAnswer) && (
                         <div className="flex items-center gap-space-xs">
                           <span
                             className={`rounded-[2px] px-space-sm py-1 text-label-sm ${
@@ -1110,7 +1114,7 @@ export default function ExamClient({
                             }`}
                           >
                             {placedCount} of {groupQuestionIds.length}{" "}
-                            {isTyped ? "Answered" : "Placed"}
+                            {isTyped || isShortAnswer ? "Answered" : "Placed"}
                           </span>
 
                           <button
@@ -1300,6 +1304,25 @@ export default function ExamClient({
                                     {question.questionText}
                                   </span>
                                 </div>
+
+                                {isShortAnswer && (
+                                  <input
+                                    type="text"
+                                    value={selectedAnswers[question.id] ?? ""}
+                                    placeholder="Type your answer"
+                                    onChange={(event) =>
+                                      event.target.value.trim() === ""
+                                        ? handleClearAnswers([question.id])
+                                        : handleAnswerChange(
+                                            question.id,
+                                            event.target.value,
+                                          )
+                                    }
+                                    autoComplete="off"
+                                    spellCheck={false}
+                                    className="mt-space-sm w-full select-text rounded-[4px] border-2 border-outline-variant bg-surface-container-lowest px-space-sm py-space-xs text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none"
+                                  />
+                                )}
 
                                 <div className="mt-space-sm flex flex-col gap-space-sm">
                                   {choices.map((choice) => {

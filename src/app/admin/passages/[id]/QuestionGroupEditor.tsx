@@ -6,6 +6,7 @@ import SummaryCompletionEditor from "./SummaryCompletionEditor";
 import SummaryCompletionQuestionEditor from "./SummaryCompletionQuestionEditor";
 import {
   isSummaryType,
+  SHORT_ANSWER_TYPE,
   SUMMARY_COMPLETION_TEXT_TYPE,
 } from "@/lib/summaryCompletion";
 import type { MatchingHeading, PassageBlock } from "@/types/passage";
@@ -49,21 +50,26 @@ export function createEmptyQuestion(type: string): QuestionDraft {
                 blankId: "",
                 correctAnswer: "",
               }
-            : {
-                options: [
-                  {
-                    id: crypto.randomUUID(),
-                    label: "A",
-                    text: "",
-                  },
-                  {
-                    id: crypto.randomUUID(),
-                    label: "B",
-                    text: "",
-                  },
-                ],
-                correctAnswer: [],
-              },
+            : type === SHORT_ANSWER_TYPE
+              ? {
+                  correctAnswer: "",
+                  alternativeAnswers: [],
+                }
+              : {
+                  options: [
+                    {
+                      id: crypto.randomUUID(),
+                      label: "A",
+                      text: "",
+                    },
+                    {
+                      id: crypto.randomUUID(),
+                      label: "B",
+                      text: "",
+                    },
+                  ],
+                  correctAnswer: [],
+                },
   };
 }
 

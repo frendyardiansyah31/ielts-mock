@@ -9,6 +9,7 @@ import QuestionGroupEditor, {
 } from "./QuestionGroupEditor";
 import type { MatchingHeading, PassageBlock } from "@/types/passage";
 import {
+  SHORT_ANSWER_TYPE,
   SUMMARY_COMPLETION_TEXT_TYPE,
   SUMMARY_COMPLETION_TYPE,
 } from "@/lib/summaryCompletion";
@@ -126,6 +127,7 @@ export default function QuestionGroupForm({
           <option value={SUMMARY_COMPLETION_TEXT_TYPE}>
             Summary Completion (Typed Answer)
           </option>
+          <option value={SHORT_ANSWER_TYPE}>Short Answer</option>
         </select>
       </div>
 
@@ -149,7 +151,9 @@ export default function QuestionGroupForm({
                 ? "Choose the correct letter from A-H"
                 : type === SUMMARY_COMPLETION_TEXT_TYPE
                   ? "Write NO MORE THAN TWO WORDS from the passage for each answer."
-                  : "Choose the correct letter, A, B, C or D."
+                  : type === SHORT_ANSWER_TYPE
+                    ? "Answer the questions below. Choose NO MORE THAN THREE WORDS AND/OR A NUMBER from the passage for each answer."
+                    : "Choose the correct letter, A, B, C or D."
           }
           className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
         />

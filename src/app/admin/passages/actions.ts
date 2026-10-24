@@ -12,6 +12,7 @@ import {
 import z from "zod";
 import {
   getSummaryBlankIds,
+  SHORT_ANSWER_TYPE,
   SUMMARY_COMPLETION_TEXT_TYPE,
   SUMMARY_COMPLETION_TYPE,
 } from "@/lib/summaryCompletion";
@@ -196,6 +197,15 @@ function buildQuestionData(
     };
   }
 
+  if (type === SHORT_ANSWER_TYPE) {
+    return {
+      correctAnswer: questionData.correctAnswer ?? "",
+      alternativeAnswers: (questionData.alternativeAnswers ?? []).filter(
+        (answer) => answer !== "",
+      ),
+    };
+  }
+
   if (type === "multiple_choice") {
     return { correctAnswers: questionData.correctAnswers ?? [] };
   }
@@ -220,6 +230,14 @@ function validateQuestionContent(
 
   for (const [index, question] of questions.entries()) {
     const correctAnswer = question.questionData.correctAnswer;
+
+    if (type === SHORT_ANSWER_TYPE) {
+      if (!correctAnswer?.trim()) {
+        return `Question ${index + 1} must have a correct answer.`;
+      }
+
+      continue;
+    }
 
     if (type === "tfng") {
       if (
@@ -560,7 +578,8 @@ export async function createQuestionGroup(
     type !== "tfng" &&
     type !== "matching_headings" &&
     type !== SUMMARY_COMPLETION_TYPE &&
-    type !== SUMMARY_COMPLETION_TEXT_TYPE
+    type !== SUMMARY_COMPLETION_TEXT_TYPE &&
+    type !== SHORT_ANSWER_TYPE
   ) {
     return {
       success: false,
@@ -763,7 +782,8 @@ export async function updateQuestionGroup(
     type !== "tfng" &&
     type !== "matching_headings" &&
     type !== SUMMARY_COMPLETION_TYPE &&
-    type !== SUMMARY_COMPLETION_TEXT_TYPE
+    type !== SUMMARY_COMPLETION_TEXT_TYPE &&
+    type !== SHORT_ANSWER_TYPE
   ) {
     return {
       success: false,

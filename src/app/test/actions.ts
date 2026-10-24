@@ -6,6 +6,7 @@ import { calculateReadingBandScore } from "@/lib/ielts";
 import {
   isTypedAnswerCorrect,
   MAX_TYPED_ANSWER_LENGTH,
+  SHORT_ANSWER_TYPE,
   SUMMARY_COMPLETION_TEXT_TYPE,
   SUMMARY_COMPLETION_TYPE,
 } from "@/lib/summaryCompletion";
@@ -313,7 +314,10 @@ export async function submitAttempt(attemptId: number, formData: FormData) {
         }
       }
 
-      if (question.questionGroup.type === SUMMARY_COMPLETION_TEXT_TYPE) {
+      if (
+        question.questionGroup.type === SUMMARY_COMPLETION_TEXT_TYPE ||
+        question.questionGroup.type === SHORT_ANSWER_TYPE
+      ) {
         if (answer.answer.length > MAX_TYPED_ANSWER_LENGTH) {
           throw new Error("Answer is too long.");
         }

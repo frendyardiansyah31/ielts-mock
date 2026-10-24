@@ -5,6 +5,8 @@ import type { QuestionDraft } from "./QuestionGroupEditor";
 import TFNGEditor from "./TFNGEditor";
 import type { PassageBlock, MatchingHeading } from "@/types/passage";
 import MatchingHeadingsQuestionEditor from "./MatchingHeadingsQuestionEditor";
+import ShortAnswerEditor from "./ShortAnswerEditor";
+import { SHORT_ANSWER_TYPE } from "@/lib/summaryCompletion";
 
 type MultipleChoiceData = {
   options: {
@@ -102,6 +104,22 @@ export default function QuestionEditor({
               (question.questionData.correctAnswer as string) ?? "",
           }}
           onChange={updateTFNG}
+        />
+      )}
+      {type === SHORT_ANSWER_TYPE && (
+        <ShortAnswerEditor
+          data={{
+            correctAnswer:
+              (question.questionData.correctAnswer as string) ?? "",
+            alternativeAnswers:
+              (question.questionData.alternativeAnswers as string[]) ?? [],
+          }}
+          onChange={(data) =>
+            onChange({
+              ...question,
+              questionData: data,
+            })
+          }
         />
       )}
       {type === "matching_headings" && (

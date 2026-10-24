@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import QuestionGroupForm from "../../../QuestionGroupForm";
 import { updateQuestionGroup } from "../../../../actions";
 import type { PassageBlock } from "@/types/passage";
-import { isSummaryType } from "@/lib/summaryCompletion";
+import { isSummaryType, SHORT_ANSWER_TYPE } from "@/lib/summaryCompletion";
 
 function getStringField(data: unknown, key: string) {
   if (typeof data !== "object" || data === null || Array.isArray(data)) {
@@ -107,13 +107,19 @@ export default async function EditQuestionGroupPage({
               blankId: getStringField(question.questionData, "blankId"),
               alternativeAnswers: getAlternativeAnswers(question.questionData),
             }
-          : {
-              options: question.options.map((option) => ({
-                id: String(option.id),
-                label: option.label,
-                text: option.optionText,
-              })),
-            }),
+          : questionGroup.type === SHORT_ANSWER_TYPE
+            ? {
+                alternativeAnswers: getAlternativeAnswers(
+                  question.questionData,
+                ),
+              }
+            : {
+                options: question.options.map((option) => ({
+                  id: String(option.id),
+                  label: option.label,
+                  text: option.optionText,
+                })),
+              }),
       correctAnswer:
         typeof question.questionData === "object" &&
         question.questionData !== null &&

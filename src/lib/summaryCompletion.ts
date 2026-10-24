@@ -1,5 +1,7 @@
 export const SUMMARY_COMPLETION_TYPE = "summary_completion_box";
 export const SUMMARY_COMPLETION_TEXT_TYPE = "summary_completion_text";
+// Standalone typed-answer questions; graded like typed summary blanks.
+export const SHORT_ANSWER_TYPE = "short_answer";
 
 // Both summary types share the `{{n}}` template and blankId mapping.
 export function isSummaryType(type: string) {
