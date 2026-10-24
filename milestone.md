@@ -18,7 +18,7 @@
 - [ ] Answers (held in client state only; no autosave, lost on refresh)
 - [x] Timer (server `expiresAt`, auto-submit at zero)
 - [x] Submit (server-side validation and grading in a transaction)
-  - Known issue: auto-submit fires ~1s before `expiresAt`; the server rejects any submit after `expiresAt`, so a slow request loses all answers. Needs a server-side grace period.
+  - Auto-submit fires at zero; the server accepts submits up to 15s after `expiresAt` (`SUBMIT_GRACE_MS`).
 
 ## M3 — Result
 

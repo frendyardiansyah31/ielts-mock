@@ -16,7 +16,7 @@ export default function ExamTimer({
   const [remainingSeconds, setRemainingSeconds] = useState(() =>
     Math.max(
       0,
-      Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000),
+      Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 1000),
     ),
   );
 
@@ -30,7 +30,7 @@ export default function ExamTimer({
     const interval = setInterval(() => {
       const remaining = Math.max(
         0,
-        Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000),
+        Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 1000),
       );
 
       setRemainingSeconds(remaining);

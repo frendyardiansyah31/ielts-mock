@@ -12,6 +12,9 @@ import {
   SUMMARY_COMPLETION_TYPE,
 } from "@/lib/summaryCompletion";
 
+// Late submits within this window are still accepted.
+const SUBMIT_GRACE_MS = 15 * 1000;
+
 export async function startAttempt(testId: number) {
   const test = await prisma.test.findUnique({
     where: {
@@ -113,7 +116,8 @@ export async function submitAttempt(attemptId: number, formData: FormData) {
 
   const now = new Date();
 
-  if (now > attempt.expiresAt) {
+  // Grace period covers network latency of the auto-submit at zero.
+  if (now.getTime() > attempt.expiresAt.getTime() + SUBMIT_GRACE_MS) {
     throw new Error("This attempt has expired.");
   }
 
