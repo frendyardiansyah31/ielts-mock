@@ -35,6 +35,12 @@ export default async function EditBookPage({
     where: {
       id: bookId,
     },
+    include: {
+      tests: {
+        orderBy: { id: "asc" },
+        include: { _count: { select: { passages: true } } },
+      },
+    },
   });
 
   if (!book) {
@@ -66,6 +72,47 @@ export default async function EditBookPage({
             submitLabel="Save changes"
           />
         </div>
+
+        <section className="mt-8 rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="border-b border-gray-200 px-6 py-4">
+            <h2 className="text-base font-semibold text-gray-900">
+              Tests in this book
+            </h2>
+          </div>
+
+          <div className="px-6">
+            {book.tests.length === 0 ? (
+              <p className="py-8 text-sm text-gray-500">No tests yet.</p>
+            ) : (
+              <ul>
+                {book.tests.map((test) => (
+                  <li
+                    key={test.id}
+                    className="flex items-center justify-between border-b border-gray-100 py-4 last:border-b-0"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">
+                        {test.name}
+                      </p>
+
+                      <p className="mt-1 text-sm text-gray-500">
+                        {test._count.passages} passage
+                        {test._count.passages === 1 ? "" : "s"}
+                      </p>
+                    </div>
+
+                    <a
+                      href={`/admin/tests/${test.id}`}
+                      className="text-sm font-medium text-gray-600 hover:text-gray-900"
+                    >
+                      Open
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );

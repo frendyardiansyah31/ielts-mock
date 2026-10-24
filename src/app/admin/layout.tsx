@@ -29,6 +29,27 @@ export default function AdminLayout({
           >
             Books
           </Link>
+
+          <Link
+            href="/admin/tests"
+            className="rounded-lg px-4 py-2.5 text-base font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
+          >
+            Tests
+          </Link>
+
+          <Link
+            href="/admin/passages"
+            className="rounded-lg px-4 py-2.5 text-base font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
+          >
+            Passages
+          </Link>
+
+          <Link
+            href="/admin/attempts"
+            className="rounded-lg px-4 py-2.5 text-base font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
+          >
+            Attempts
+          </Link>
         </nav>
       </aside>
 
