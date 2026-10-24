@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { calculateReadingBandScore } from "@/lib/ielts";
+import { SubmittedAnswersSchema } from "@/lib/schemas/attempt";
 import {
   isTypedAnswerCorrect,
   MAX_TYPED_ANSWER_LENGTH,
@@ -49,36 +50,31 @@ export async function submitAttempt(attemptId: number, formData: FormData) {
     throw new Error("No answers were submitted.");
   }
 
-  let answers: unknown;
+  let rawAnswers: unknown;
 
   try {
-    answers = JSON.parse(answersRaw);
+    rawAnswers = JSON.parse(answersRaw);
   } catch {
     throw new Error("Invalid answers data.");
   }
 
-  if (!Array.isArray(answers)) {
+  if (!Array.isArray(rawAnswers)) {
     throw new Error("Answers must be an array.");
   }
 
-  const submittedQuestionIds = new Set<number>();
+  const parsedAnswers = SubmittedAnswersSchema.safeParse(rawAnswers);
 
-  for (const answer of answers) {
-    if (
-      typeof answer !== "object" ||
-      answer === null ||
-      typeof answer.questionId !== "number" ||
-      typeof answer.answer !== "string"
-    ) {
-      throw new Error("Invalid answer data.");
-    }
+  if (!parsedAnswers.success) {
+    console.error("Answer validation failed:", parsedAnswers.error.issues);
 
-    if (submittedQuestionIds.has(answer.questionId)) {
-      throw new Error("Duplicate question answer.");
-    }
-
-    submittedQuestionIds.add(answer.questionId);
+    throw new Error(
+      parsedAnswers.error.issues[0]?.message === "Duplicate question answer."
+        ? "Duplicate question answer."
+        : "Invalid answer data.",
+    );
   }
+
+  const answers = parsedAnswers.data;
 
   const attempt = await prisma.attempt.findUnique({
     where: {
