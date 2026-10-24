@@ -6,7 +6,7 @@ import TFNGEditor from "./TFNGEditor";
 import type { PassageBlock, MatchingHeading } from "@/types/passage";
 import MatchingHeadingsQuestionEditor from "./MatchingHeadingsQuestionEditor";
 import ShortAnswerEditor from "./ShortAnswerEditor";
-import { SHORT_ANSWER_TYPE } from "@/lib/summaryCompletion";
+import { isTypedQuestionType, SENTENCE_COMPLETION_TYPE } from "@/lib/summaryCompletion";
 
 type MultipleChoiceData = {
   options: {
@@ -80,7 +80,11 @@ export default function QuestionEditor({
           onChange={(event) => updateQuestionText(event.target.value)}
           rows={3}
           className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-          placeholder="Enter the question..."
+          placeholder={
+            type === SENTENCE_COMPLETION_TYPE
+              ? "Enter the sentence, marking the gap with ____"
+              : "Enter the question..."
+          }
         />
       </div>
 
@@ -106,7 +110,7 @@ export default function QuestionEditor({
           onChange={updateTFNG}
         />
       )}
-      {type === SHORT_ANSWER_TYPE && (
+      {isTypedQuestionType(type) && (
         <ShortAnswerEditor
           data={{
             correctAnswer:

@@ -6,7 +6,7 @@ import SummaryCompletionEditor from "./SummaryCompletionEditor";
 import SummaryCompletionQuestionEditor from "./SummaryCompletionQuestionEditor";
 import {
   isSummaryType,
-  SHORT_ANSWER_TYPE,
+  isTypedQuestionType,
   SUMMARY_COMPLETION_TEXT_TYPE,
 } from "@/lib/summaryCompletion";
 import type { MatchingHeading, PassageBlock } from "@/types/passage";
@@ -50,7 +50,7 @@ export function createEmptyQuestion(type: string): QuestionDraft {
                 blankId: "",
                 correctAnswer: "",
               }
-            : type === SHORT_ANSWER_TYPE
+            : isTypedQuestionType(type)
               ? {
                   correctAnswer: "",
                   alternativeAnswers: [],

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import {
   getAcceptedAnswers,
-  SHORT_ANSWER_TYPE,
+  isTypedQuestionType,
   SUMMARY_COMPLETION_TEXT_TYPE,
   SUMMARY_COMPLETION_TYPE,
 } from "@/lib/summaryCompletion";
@@ -236,7 +236,7 @@ export default async function ResultPage({ params }: ResultPageProps) {
 
               if (
                 question.groupType === SUMMARY_COMPLETION_TEXT_TYPE ||
-                question.groupType === SHORT_ANSWER_TYPE
+                isTypedQuestionType(question.groupType)
               ) {
                 yourAnswer =
                   typeof attemptAnswer?.answer === "string" &&

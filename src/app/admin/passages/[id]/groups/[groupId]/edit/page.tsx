@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import QuestionGroupForm from "../../../QuestionGroupForm";
 import { updateQuestionGroup } from "../../../../actions";
 import type { PassageBlock } from "@/types/passage";
-import { isSummaryType, SHORT_ANSWER_TYPE } from "@/lib/summaryCompletion";
+import { isSummaryType, isTypedQuestionType } from "@/lib/summaryCompletion";
 
 function getStringField(data: unknown, key: string) {
   if (typeof data !== "object" || data === null || Array.isArray(data)) {
@@ -107,7 +107,7 @@ export default async function EditQuestionGroupPage({
               blankId: getStringField(question.questionData, "blankId"),
               alternativeAnswers: getAlternativeAnswers(question.questionData),
             }
-          : questionGroup.type === SHORT_ANSWER_TYPE
+          : isTypedQuestionType(questionGroup.type)
             ? {
                 alternativeAnswers: getAlternativeAnswers(
                   question.questionData,

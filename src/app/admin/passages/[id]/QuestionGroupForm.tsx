@@ -9,6 +9,7 @@ import QuestionGroupEditor, {
 } from "./QuestionGroupEditor";
 import type { MatchingHeading, PassageBlock } from "@/types/passage";
 import {
+  SENTENCE_COMPLETION_TYPE,
   SHORT_ANSWER_TYPE,
   SUMMARY_COMPLETION_TEXT_TYPE,
   SUMMARY_COMPLETION_TYPE,
@@ -128,6 +129,7 @@ export default function QuestionGroupForm({
             Summary Completion (Typed Answer)
           </option>
           <option value={SHORT_ANSWER_TYPE}>Short Answer</option>
+          <option value={SENTENCE_COMPLETION_TYPE}>Sentence Completion</option>
         </select>
       </div>
 
@@ -151,7 +153,9 @@ export default function QuestionGroupForm({
                 ? "Choose the correct letter from A-H"
                 : type === SUMMARY_COMPLETION_TEXT_TYPE
                   ? "Write NO MORE THAN TWO WORDS from the passage for each answer."
-                  : type === SHORT_ANSWER_TYPE
+                  : type === SENTENCE_COMPLETION_TYPE
+                    ? "Complete the sentences below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer."
+                    : type === SHORT_ANSWER_TYPE
                     ? "Answer the questions below. Choose NO MORE THAN THREE WORDS AND/OR A NUMBER from the passage for each answer."
                     : "Choose the correct letter, A, B, C or D."
           }

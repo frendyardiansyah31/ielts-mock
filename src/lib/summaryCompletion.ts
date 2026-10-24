@@ -2,6 +2,14 @@ export const SUMMARY_COMPLETION_TYPE = "summary_completion_box";
 export const SUMMARY_COMPLETION_TEXT_TYPE = "summary_completion_text";
 // Standalone typed-answer questions; graded like typed summary blanks.
 export const SHORT_ANSWER_TYPE = "short_answer";
+export const SENTENCE_COMPLETION_TYPE = "sentence_completion";
+// Marks the gap inside a sentence completion stem.
+export const SENTENCE_BLANK = "____";
+
+// Types answered by one typed string and graded by isTypedAnswerCorrect.
+export function isTypedQuestionType(type: string) {
+  return type === SHORT_ANSWER_TYPE || type === SENTENCE_COMPLETION_TYPE;
+}
 
 // Both summary types share the `{{n}}` template and blankId mapping.
 export function isSummaryType(type: string) {

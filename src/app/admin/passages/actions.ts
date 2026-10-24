@@ -12,6 +12,9 @@ import {
 import z from "zod";
 import {
   getSummaryBlankIds,
+  isTypedQuestionType,
+  SENTENCE_BLANK,
+  SENTENCE_COMPLETION_TYPE,
   SHORT_ANSWER_TYPE,
   SUMMARY_COMPLETION_TEXT_TYPE,
   SUMMARY_COMPLETION_TYPE,
@@ -197,7 +200,7 @@ function buildQuestionData(
     };
   }
 
-  if (type === SHORT_ANSWER_TYPE) {
+  if (isTypedQuestionType(type)) {
     return {
       correctAnswer: questionData.correctAnswer ?? "",
       alternativeAnswers: (questionData.alternativeAnswers ?? []).filter(
@@ -231,7 +234,14 @@ function validateQuestionContent(
   for (const [index, question] of questions.entries()) {
     const correctAnswer = question.questionData.correctAnswer;
 
-    if (type === SHORT_ANSWER_TYPE) {
+    if (isTypedQuestionType(type)) {
+      if (
+        type === SENTENCE_COMPLETION_TYPE &&
+        !question.questionText.includes(SENTENCE_BLANK)
+      ) {
+        return `Question ${index + 1} must contain a blank (${SENTENCE_BLANK}).`;
+      }
+
       if (!correctAnswer?.trim()) {
         return `Question ${index + 1} must have a correct answer.`;
       }
@@ -579,7 +589,8 @@ export async function createQuestionGroup(
     type !== "matching_headings" &&
     type !== SUMMARY_COMPLETION_TYPE &&
     type !== SUMMARY_COMPLETION_TEXT_TYPE &&
-    type !== SHORT_ANSWER_TYPE
+    type !== SHORT_ANSWER_TYPE &&
+    type !== SENTENCE_COMPLETION_TYPE
   ) {
     return {
       success: false,
@@ -783,7 +794,8 @@ export async function updateQuestionGroup(
     type !== "matching_headings" &&
     type !== SUMMARY_COMPLETION_TYPE &&
     type !== SUMMARY_COMPLETION_TEXT_TYPE &&
-    type !== SHORT_ANSWER_TYPE
+    type !== SHORT_ANSWER_TYPE &&
+    type !== SENTENCE_COMPLETION_TYPE
   ) {
     return {
       success: false,

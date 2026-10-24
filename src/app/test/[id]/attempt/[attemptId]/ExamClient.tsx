@@ -5,6 +5,9 @@ import { submitAttempt } from "../../../actions";
 import ExamTimer from "./ExamTimer";
 import ExamQuestionNav from "./ExamQuestionNav";
 import {
+  isTypedQuestionType,
+  SENTENCE_BLANK,
+  SENTENCE_COMPLETION_TYPE,
   SHORT_ANSWER_TYPE,
   splitSummaryTemplate,
   SUMMARY_COMPLETION_TEXT_TYPE,
@@ -398,6 +401,8 @@ function getGroupTitle(type: string) {
       return "Summary Completion";
     case SUMMARY_COMPLETION_TYPE:
       return "Summary Completion";
+    case SENTENCE_COMPLETION_TYPE:
+      return "Sentence Completion";
     case SHORT_ANSWER_TYPE:
       return "Short Answer Questions";
     case "matching_headings":
@@ -1059,7 +1064,7 @@ export default function ExamClient({
                 const isMatching = group.type === "matching_headings";
                 const isSummary = group.type === SUMMARY_COMPLETION_TYPE;
                 const isTyped = group.type === SUMMARY_COMPLETION_TEXT_TYPE;
-                const isShortAnswer = group.type === SHORT_ANSWER_TYPE;
+                const isShortAnswer = isTypedQuestionType(group.type);
                 const isChoiceGroup = isMatching || isSummary;
 
                 const headings = getOptionList(
@@ -1290,39 +1295,57 @@ export default function ExamClient({
                                     )
                                   : [];
 
+                            const isSentence =
+                              group.type === SENTENCE_COMPLETION_TYPE;
+                            const stemParts =
+                              question.questionText.split(SENTENCE_BLANK);
+                            const typedInput = (
+                              <input
+                                type="text"
+                                value={selectedAnswers[question.id] ?? ""}
+                                placeholder={
+                                  isSentence ? "" : "Type your answer"
+                                }
+                                onChange={(event) =>
+                                  event.target.value.trim() === ""
+                                    ? handleClearAnswers([question.id])
+                                    : handleAnswerChange(
+                                        question.id,
+                                        event.target.value,
+                                      )
+                                }
+                                autoComplete="off"
+                                spellCheck={false}
+                                className={`select-text rounded-[4px] border-2 border-outline-variant bg-surface-container-lowest px-space-sm py-space-xs text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none ${
+                                  isSentence ? "w-40" : "mt-space-sm w-full"
+                                }`}
+                              />
+                            );
+
                             return (
                               <div
                                 key={question.id}
                                 id={`q${question.id}`}
                                 className="question-item rounded-[4px] border border-surface-container-highest p-space-md"
                               >
-                                <div className="flex items-start gap-space-sm">
+                                <div className="flex flex-wrap items-center gap-space-sm">
                                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] bg-secondary text-label-md text-on-secondary">
                                     {questionNumber}
                                   </span>
                                   <span className="text-body-md text-on-surface">
-                                    {question.questionText}
+                                    {isSentence
+                                      ? stemParts[0]
+                                      : question.questionText}
                                   </span>
+                                  {isSentence && typedInput}
+                                  {isSentence && (
+                                    <span className="text-body-md text-on-surface">
+                                      {stemParts.slice(1).join(SENTENCE_BLANK)}
+                                    </span>
+                                  )}
                                 </div>
 
-                                {isShortAnswer && (
-                                  <input
-                                    type="text"
-                                    value={selectedAnswers[question.id] ?? ""}
-                                    placeholder="Type your answer"
-                                    onChange={(event) =>
-                                      event.target.value.trim() === ""
-                                        ? handleClearAnswers([question.id])
-                                        : handleAnswerChange(
-                                            question.id,
-                                            event.target.value,
-                                          )
-                                    }
-                                    autoComplete="off"
-                                    spellCheck={false}
-                                    className="mt-space-sm w-full select-text rounded-[4px] border-2 border-outline-variant bg-surface-container-lowest px-space-sm py-space-xs text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none"
-                                  />
-                                )}
+                                {isShortAnswer && !isSentence && typedInput}
 
                                 <div className="mt-space-sm flex flex-col gap-space-sm">
                                   {choices.map((choice) => {
