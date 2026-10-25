@@ -7,6 +7,7 @@ import {
   QuestionInputSchema,
   HeadingOptionSchema,
   type QuestionInput,
+  isQuestionType,
   HeadingOption,
 } from "@/lib/schemas/question";
 import z from "zod";
@@ -615,16 +616,7 @@ export async function createQuestionGroup(
     }
   }
 
-  if (
-    type !== "multiple_choice" &&
-    type !== "tfng" &&
-    type !== "matching_headings" &&
-    type !== SUMMARY_COMPLETION_TYPE &&
-    type !== SUMMARY_COMPLETION_TEXT_TYPE &&
-    type !== SHORT_ANSWER_TYPE &&
-    type !== SENTENCE_COMPLETION_TYPE &&
-    type !== MATCHING_INFORMATION_TYPE
-  ) {
+  if (!isQuestionType(type)) {
     return {
       success: false,
       message: "Invalid question type.",
@@ -821,16 +813,7 @@ export async function updateQuestionGroup(
     }
   }
 
-  if (
-    type !== "multiple_choice" &&
-    type !== "tfng" &&
-    type !== "matching_headings" &&
-    type !== SUMMARY_COMPLETION_TYPE &&
-    type !== SUMMARY_COMPLETION_TEXT_TYPE &&
-    type !== SHORT_ANSWER_TYPE &&
-    type !== SENTENCE_COMPLETION_TYPE &&
-    type !== MATCHING_INFORMATION_TYPE
-  ) {
+  if (!isQuestionType(type)) {
     return {
       success: false,
       message: "Invalid question type.",

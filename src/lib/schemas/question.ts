@@ -1,4 +1,29 @@
 import { z } from "zod";
+import {
+  MATCHING_INFORMATION_TYPE,
+  SENTENCE_COMPLETION_TYPE,
+  SHORT_ANSWER_TYPE,
+  SUMMARY_COMPLETION_TEXT_TYPE,
+  SUMMARY_COMPLETION_TYPE,
+} from "@/lib/summaryCompletion";
+
+// Single source of truth for the types an admin can create or edit.
+export const QuestionTypeSchema = z.enum([
+  "multiple_choice",
+  "tfng",
+  "matching_headings",
+  SUMMARY_COMPLETION_TYPE,
+  SUMMARY_COMPLETION_TEXT_TYPE,
+  SHORT_ANSWER_TYPE,
+  SENTENCE_COMPLETION_TYPE,
+  MATCHING_INFORMATION_TYPE,
+]);
+
+export type QuestionType = z.infer<typeof QuestionTypeSchema>;
+
+export function isQuestionType(value: unknown): value is QuestionType {
+  return QuestionTypeSchema.safeParse(value).success;
+}
 
 export const MultipleChoiceOptionSchema = z.object({
   id: z.string(),
