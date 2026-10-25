@@ -2,7 +2,7 @@
 
 Date: 2026-10-25. Scope: every Server Action and every route that reads user input. The trace itself was read-only. Fixes made since then are marked **Done** below and in the work list at the end.
 
-Status: items 1 and 2 of the work list are done (`submitAttempt` payload schema, shared question type enum). Items 3 to 7 are open. The text below describes the code as it was when audited, with a note where an item has since changed.
+Status: items 1 to 3 of the work list are done (`submitAttempt` payload schema, shared question type enum, per-type `questionData` schemas). Items 4 to 7 are open. The text below describes the code as it was when audited, with a note where an item has since changed.
 
 ## Summary
 
@@ -54,11 +54,11 @@ Not validated with Zod (hand-checked or unchecked):
 - `templateText`: read as a raw string with no length or format check.
 - `groupId`, `passageId`: numbers passed as arguments, trusted.
 - `QuestionGroupDataSchema` is defined in `schemas/question.ts` but nothing imports it, so it is dead code.
-- `TFNGAnswerEnum` is defined but unused. The TRUE / FALSE / NOT GIVEN check is a hand-written `includes` in `validateQuestionContent`.
+- `TFNGAnswerEnum` was unused at audit time. **Done (item 3):** it now backs the TFNG `questionData` schema, and the hand-written `includes` check is removed.
 
 Weak points in the Zod schema itself:
 
-- `QuestionInputSchema.questionData` is one flat object with every field optional, for every question type. It cannot reject a short answer question that carries `options`, or a TFNG question without `correctAnswer`. The per-type rules live in `validateQuestionContent` and `validateSummaryCompletion`, which are hand-written.
+- `QuestionInputSchema.questionData` is one flat object with every field optional, for every question type, so the base parse cannot enforce per-type fields. **Done (item 3):** `validateQuestionShape` in `schemas/question.ts` now checks the required fields of each type (`QUESTION_DATA_SCHEMAS`) and runs first in `validateQuestionContent`. Rules that need the group or passage (heading ids, word bank, reuse, paragraph existence, the sentence `____`) are still hand-written.
 - `correctAnswer` and `alternativeAnswers` have no maximum length on the admin side. The 200-character cap (`MAX_TYPED_ANSWER_LENGTH`) is only enforced when a student submits.
 - `console.log("Received questions:", questions)` is left in both actions.
 
@@ -98,8 +98,8 @@ Columns `Question.questionData`, `QuestionGroup.questionData`, `Passage.contentB
 
 1. **Done.** Add a Zod schema for the `submitAttempt` payload (the duplicate check moved into a `.refine`).
 2. **Done.** Replace the hand-written type allowlist with a `z.enum` of question types, shared by create and update, so a new type is added in one place.
-3. Make `QuestionInputSchema.questionData` a discriminated union on group type so each type's required fields are enforced by the schema.
-4. Wire up or delete `QuestionGroupDataSchema` and `TFNGAnswerEnum`.
+3. **Done.** Enforce each type's required `questionData` fields with a schema. Implemented as one schema per type chosen by the group type (`validateQuestionShape`), not a discriminated union, because the type lives on the group and not inside each question.
+4. Wire up or delete `QuestionGroupDataSchema`. (`TFNGAnswerEnum` is now used.)
 5. Add small schemas for the book, test, passage and legacy question actions (`name`, ids, `sortOrder`).
 6. Parse route params with one shared helper that returns a 404 on `NaN`.
 7. Remove the `console.log("Received questions:", ...)` calls.

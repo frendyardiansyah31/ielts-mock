@@ -8,6 +8,8 @@ import {
   HeadingOptionSchema,
   type QuestionInput,
   isQuestionType,
+  type QuestionType,
+  validateQuestionShape,
   HeadingOption,
 } from "@/lib/schemas/question";
 import z from "zod";
@@ -17,7 +19,6 @@ import {
   MATCHING_INFORMATION_TYPE,
   SENTENCE_BLANK,
   SENTENCE_COMPLETION_TYPE,
-  SHORT_ANSWER_TYPE,
   SUMMARY_COMPLETION_TEXT_TYPE,
   SUMMARY_COMPLETION_TYPE,
 } from "@/lib/summaryCompletion";
@@ -98,10 +99,6 @@ function validateSummaryCompletion(
 
   const blankIds = questions.map((question) => question.questionData.blankId);
 
-  if (blankIds.some((blankId) => !blankId)) {
-    return "Every question must be linked to a blank.";
-  }
-
   if (new Set(blankIds).size !== blankIds.length) {
     return "Each blank can only be used by one question.";
   }
@@ -115,11 +112,7 @@ function validateSummaryCompletion(
 
   // Typed answers are free text, so there is no word bank to check against.
   if (typed) {
-    return questions.every((question) =>
-      question.questionData.correctAnswer?.trim(),
-    )
-      ? null
-      : "Every question must have a correct answer.";
+    return null;
   }
 
   const bankIds = summary.wordBank.map((word) => word.id);
@@ -224,11 +217,17 @@ function buildQuestionData(
 
 function validateQuestionContent(
   questions: QuestionInput[],
-  type: string,
+  type: QuestionType,
   headings: HeadingOption[],
   contentBlocks: unknown,
   summary: SummaryInput,
 ): string | null {
+  const shapeError = validateQuestionShape(questions, type);
+
+  if (shapeError) {
+    return shapeError;
+  }
+
   if (type === SUMMARY_COMPLETION_TYPE) {
     return validateSummaryCompletion(questions, summary, false);
   }
@@ -248,30 +247,15 @@ function validateQuestionContent(
         return `Question ${index + 1} must contain a blank (${SENTENCE_BLANK}).`;
       }
 
-      if (!correctAnswer?.trim()) {
-        return `Question ${index + 1} must have a correct answer.`;
-      }
-
       continue;
     }
 
     if (type === "tfng") {
-      if (
-        typeof correctAnswer !== "string" ||
-        !["TRUE", "FALSE", "NOT GIVEN"].includes(correctAnswer)
-      ) {
-        return `Question ${index + 1} must have a valid correct answer.`;
-      }
-
       continue;
     }
 
     if (type === "matching_headings") {
       const passageBlockId = question.questionData.passageBlockId;
-
-      if (!passageBlockId?.trim()) {
-        return `Question ${index + 1} must have a paragraph selected.`;
-      }
 
       const duplicateParagraph = questions.some(
         (otherQuestion, otherIndex) =>
@@ -293,10 +277,7 @@ function validateQuestionContent(
         return "Each heading must have a unique ID.";
       }
 
-      if (
-        typeof correctAnswer !== "string" ||
-        !headingIds.includes(correctAnswer)
-      ) {
+      if (!headingIds.includes(correctAnswer ?? "")) {
         return `Question ${index + 1} must have a correct heading from the heading list.`;
       }
 
@@ -348,24 +329,10 @@ function validateQuestionContent(
       const options = question.questionData.options ?? [];
       const correctAnswers = question.questionData.correctAnswers ?? [];
 
-      if (options.length < 2 || options.length > 5) {
-        return `Question ${index + 1} must have between 2 and 5 options.`;
-      }
-
-      for (const option of options) {
-        if (!option.text.trim()) {
-          return `Question ${index + 1} has an empty option.`;
-        }
-      }
-
       const optionLabels = options.map((option) => option.label);
 
       if (new Set(optionLabels).size !== optionLabels.length) {
         return `Question ${index + 1} has duplicate option labels.`;
-      }
-
-      if (correctAnswers.length === 0) {
-        return `Question ${index + 1} must have at least one correct answer.`;
       }
 
       if (new Set(correctAnswers).size !== correctAnswers.length) {

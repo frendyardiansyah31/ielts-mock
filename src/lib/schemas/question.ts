@@ -64,3 +64,67 @@ export type MultipleChoiceOption = z.infer<typeof MultipleChoiceOptionSchema>;
 export type HeadingOption = z.infer<typeof HeadingOptionSchema>;
 export type QuestionInput = z.infer<typeof QuestionInputSchema>;
 export type QuestionGroupData = z.infer<typeof QuestionGroupDataSchema>;
+
+const requiredText = (message: string) =>
+  z.string(message).trim().min(1, message);
+
+// Required `questionData` shape per question type. Cross-field rules that
+// need the group or the passage (word bank, paragraph ids) stay in the actions.
+const typedAnswerData = z.object({
+  correctAnswer: requiredText("a correct answer is required"),
+  alternativeAnswers: z.array(z.string().trim()).optional(),
+});
+
+const QUESTION_DATA_SCHEMAS: Record<QuestionType, z.ZodType> = {
+  multiple_choice: z.object({
+    options: z
+      .array(MultipleChoiceOptionSchema)
+      .min(2, "needs at least 2 options")
+      .max(5, "can have at most 5 options"),
+    correctAnswers: z
+      .array(requiredText("a correct answer is empty"))
+      .min(1, "needs at least one correct answer"),
+  }),
+  tfng: z.object({
+    correctAnswer: z.enum(
+      TFNGAnswerEnum.options,
+      "needs TRUE, FALSE or NOT GIVEN as the correct answer",
+    ),
+  }),
+  matching_headings: z.object({
+    passageBlockId: requiredText("needs a paragraph selected"),
+    correctAnswer: requiredText("needs a correct heading"),
+  }),
+  matching_information: z.object({
+    correctAnswer: requiredText("needs a correct paragraph"),
+  }),
+  summary_completion_box: z.object({
+    blankId: requiredText("must be linked to a blank"),
+    correctAnswer: requiredText("needs a correct word"),
+  }),
+  summary_completion_text: z.object({
+    blankId: requiredText("must be linked to a blank"),
+    correctAnswer: requiredText("a correct answer is required"),
+    alternativeAnswers: z.array(z.string().trim()).optional(),
+  }),
+  short_answer: typedAnswerData,
+  sentence_completion: typedAnswerData,
+};
+
+// Returns the first shape error as a readable message, or null when valid.
+export function validateQuestionShape(
+  questions: QuestionInput[],
+  type: QuestionType,
+): string | null {
+  const schema = QUESTION_DATA_SCHEMAS[type];
+
+  for (const [index, question] of questions.entries()) {
+    const result = schema.safeParse(question.questionData);
+
+    if (!result.success) {
+      return `Question ${index + 1} ${result.error.issues[0].message}.`;
+    }
+  }
+
+  return null;
+}
