@@ -5,6 +5,8 @@ import { createQuestion } from "./actions";
 export default async function QuestionsPage() {
   const [questions, passages] = await Promise.all([
     prisma.question.findMany({
+      // Listening questions have no passage and are managed under /admin/listening.
+      where: { questionGroup: { passageId: { not: null } } },
       include: {
         questionGroup: {
           include: {
@@ -101,9 +103,9 @@ export default async function QuestionsPage() {
                     </p>
 
                     <p className="mt-1 text-sm text-gray-500">
-                      {question.questionGroup.passage.test.book.name} —{" "}
-                      {question.questionGroup.passage.test.name} —{" "}
-                      {question.questionGroup.passage.title}
+                      {question.questionGroup.passage?.test.book.name} —{" "}
+                      {question.questionGroup.passage?.test.name} —{" "}
+                      {question.questionGroup.passage?.title}
                     </p>
                   </div>
 

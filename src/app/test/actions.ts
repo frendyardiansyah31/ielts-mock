@@ -3,6 +3,10 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { calculateReadingBandScore } from "@/lib/ielts";
+import {
+  LISTENING_DURATION_MS,
+  LISTENING_MODULE,
+} from "@/lib/examModules";
 import { SubmittedAnswersSchema } from "@/lib/schemas/attempt";
 import {
   isTypedAnswerCorrect,
@@ -30,7 +34,9 @@ export async function startAttempt(testId: number) {
   const startedAt = new Date();
 
   // IELTS Reading: 60 minutes
-  const expiresAt = new Date(startedAt.getTime() + 30 * 1000);
+  const durationMs =
+    test.module === LISTENING_MODULE ? LISTENING_DURATION_MS : 30 * 1000;
+  const expiresAt = new Date(startedAt.getTime() + durationMs);
 
   const attempt = await prisma.attempt.create({
     data: {
@@ -104,6 +110,11 @@ export async function submitAttempt(attemptId: number, formData: FormData) {
 
   if (!attempt) {
     throw new Error("Attempt not found.");
+  }
+
+  // Listening attempts are graded by submitListeningAttempt, never as an empty Reading test.
+  if (attempt.test.module !== "reading") {
+    throw new Error("This attempt cannot be submitted as a Reading test.");
   }
 
   if (attempt.submittedAt) {

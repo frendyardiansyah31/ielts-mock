@@ -23,6 +23,13 @@ export default async function TestPage({ params }: TestPageProps) {
     },
     include: {
       book: true,
+      listeningSections: {
+        include: {
+          questionGroups: {
+            include: { _count: { select: { questions: true } } },
+          },
+        },
+      },
       passages: {
         include: {
           questionGroups: {
@@ -43,10 +50,13 @@ export default async function TestPage({ params }: TestPageProps) {
     notFound();
   }
 
-  const questionCount = test.passages.reduce(
-    (total, passage) =>
+  const isListening = test.module === "listening";
+  const parts = isListening ? test.listeningSections : test.passages;
+
+  const questionCount = parts.reduce(
+    (total, part) =>
       total +
-      passage.questionGroups.reduce(
+      part.questionGroups.reduce(
         (groupTotal, group) => groupTotal + group._count.questions,
         0,
       ),
@@ -71,9 +81,9 @@ export default async function TestPage({ params }: TestPageProps) {
         <div className="mt-6 border-t border-gray-100 pt-6">
           <dl className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <dt className="text-gray-500">Passages</dt>
+              <dt className="text-gray-500">{isListening ? "Sections" : "Passages"}</dt>
               <dd className="mt-1 font-medium text-gray-900">
-                {test.passages.length}
+                {parts.length}
               </dd>
             </div>
 
@@ -86,7 +96,9 @@ export default async function TestPage({ params }: TestPageProps) {
 
             <div>
               <dt className="text-gray-500">Time limit</dt>
-              <dd className="mt-1 font-medium text-gray-900">60 minutes</dd>
+              <dd className="mt-1 font-medium text-gray-900">
+                {isListening ? "30 minutes" : "60 minutes"}
+              </dd>
             </div>
           </dl>
         </div>

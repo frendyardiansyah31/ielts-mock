@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { submitAttempt } from "../../../actions";
-import ExamTimer from "./ExamTimer";
+import ExamTimer from "@/components/exam/ExamTimer";
 import ExamQuestionNav from "./ExamQuestionNav";
 import {
   isTypedQuestionType,

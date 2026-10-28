@@ -848,7 +848,7 @@ export async function updateQuestionGroup(
         },
       });
 
-      if (!questionGroup) {
+      if (!questionGroup || !questionGroup.passage) {
         throw new Error("QUESTION_GROUP_NOT_FOUND");
       }
 

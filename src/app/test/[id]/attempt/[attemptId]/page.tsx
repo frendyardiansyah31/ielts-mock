@@ -2,6 +2,8 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import ExamClient from "./ExamClient";
+import ListeningExamClient from "@/features/listening/components/ListeningExamClient";
+import { getListeningExam } from "@/features/listening/queries";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -28,6 +30,21 @@ export default async function AttemptPage({ params }: AttemptPageProps) {
 
   if (Number.isNaN(testId) || Number.isNaN(attemptIdNumber)) {
     notFound();
+  }
+
+  const attemptModule = await prisma.attempt.findUnique({
+    where: { id: attemptIdNumber },
+    select: { testId: true, test: { select: { module: true } } },
+  });
+
+  if (attemptModule?.test.module === "listening") {
+    const exam = await getListeningExam(testId, attemptIdNumber);
+
+    if (!exam) {
+      notFound();
+    }
+
+    return <ListeningExamClient exam={exam} />;
   }
 
   const attempt = await prisma.attempt.findUnique({

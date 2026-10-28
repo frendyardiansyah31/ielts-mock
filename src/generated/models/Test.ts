@@ -43,6 +43,7 @@ export type TestMinAggregateOutputType = {
   description: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  module: string | null
 }
 
 export type TestMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type TestMaxAggregateOutputType = {
   description: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  module: string | null
 }
 
 export type TestCountAggregateOutputType = {
@@ -61,6 +63,7 @@ export type TestCountAggregateOutputType = {
   description: number
   createdAt: number
   updatedAt: number
+  module: number
   _all: number
 }
 
@@ -82,6 +85,7 @@ export type TestMinAggregateInputType = {
   description?: true
   createdAt?: true
   updatedAt?: true
+  module?: true
 }
 
 export type TestMaxAggregateInputType = {
@@ -91,6 +95,7 @@ export type TestMaxAggregateInputType = {
   description?: true
   createdAt?: true
   updatedAt?: true
+  module?: true
 }
 
 export type TestCountAggregateInputType = {
@@ -100,6 +105,7 @@ export type TestCountAggregateInputType = {
   description?: true
   createdAt?: true
   updatedAt?: true
+  module?: true
   _all?: true
 }
 
@@ -196,6 +202,7 @@ export type TestGroupByOutputType = {
   description: string | null
   createdAt: Date
   updatedAt: Date
+  module: string
   _count: TestCountAggregateOutputType | null
   _avg: TestAvgAggregateOutputType | null
   _sum: TestSumAggregateOutputType | null
@@ -228,8 +235,10 @@ export type TestWhereInput = {
   description?: Prisma.StringNullableFilter<"Test"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Test"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Test"> | Date | string
+  module?: Prisma.StringFilter<"Test"> | string
   attempts?: Prisma.AttemptListRelationFilter
   passages?: Prisma.PassageListRelationFilter
+  listeningSections?: Prisma.ListeningSectionListRelationFilter
   book?: Prisma.XOR<Prisma.BookScalarRelationFilter, Prisma.BookWhereInput>
 }
 
@@ -240,8 +249,10 @@ export type TestOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  module?: Prisma.SortOrder
   attempts?: Prisma.AttemptOrderByRelationAggregateInput
   passages?: Prisma.PassageOrderByRelationAggregateInput
+  listeningSections?: Prisma.ListeningSectionOrderByRelationAggregateInput
   book?: Prisma.BookOrderByWithRelationInput
 }
 
@@ -255,8 +266,10 @@ export type TestWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Test"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Test"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Test"> | Date | string
+  module?: Prisma.StringFilter<"Test"> | string
   attempts?: Prisma.AttemptListRelationFilter
   passages?: Prisma.PassageListRelationFilter
+  listeningSections?: Prisma.ListeningSectionListRelationFilter
   book?: Prisma.XOR<Prisma.BookScalarRelationFilter, Prisma.BookWhereInput>
 }, "id">
 
@@ -267,6 +280,7 @@ export type TestOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  module?: Prisma.SortOrder
   _count?: Prisma.TestCountOrderByAggregateInput
   _avg?: Prisma.TestAvgOrderByAggregateInput
   _max?: Prisma.TestMaxOrderByAggregateInput
@@ -284,6 +298,7 @@ export type TestScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Test"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Test"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Test"> | Date | string
+  module?: Prisma.StringWithAggregatesFilter<"Test"> | string
 }
 
 export type TestCreateInput = {
@@ -291,8 +306,10 @@ export type TestCreateInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  module?: string
   attempts?: Prisma.AttemptCreateNestedManyWithoutTestInput
   passages?: Prisma.PassageCreateNestedManyWithoutTestInput
+  listeningSections?: Prisma.ListeningSectionCreateNestedManyWithoutTestInput
   book: Prisma.BookCreateNestedOneWithoutTestsInput
 }
 
@@ -303,8 +320,10 @@ export type TestUncheckedCreateInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  module?: string
   attempts?: Prisma.AttemptUncheckedCreateNestedManyWithoutTestInput
   passages?: Prisma.PassageUncheckedCreateNestedManyWithoutTestInput
+  listeningSections?: Prisma.ListeningSectionUncheckedCreateNestedManyWithoutTestInput
 }
 
 export type TestUpdateInput = {
@@ -312,8 +331,10 @@ export type TestUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.AttemptUpdateManyWithoutTestNestedInput
   passages?: Prisma.PassageUpdateManyWithoutTestNestedInput
+  listeningSections?: Prisma.ListeningSectionUpdateManyWithoutTestNestedInput
   book?: Prisma.BookUpdateOneRequiredWithoutTestsNestedInput
 }
 
@@ -324,8 +345,10 @@ export type TestUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.AttemptUncheckedUpdateManyWithoutTestNestedInput
   passages?: Prisma.PassageUncheckedUpdateManyWithoutTestNestedInput
+  listeningSections?: Prisma.ListeningSectionUncheckedUpdateManyWithoutTestNestedInput
 }
 
 export type TestCreateManyInput = {
@@ -335,6 +358,7 @@ export type TestCreateManyInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  module?: string
 }
 
 export type TestUpdateManyMutationInput = {
@@ -342,6 +366,7 @@ export type TestUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type TestUncheckedUpdateManyInput = {
@@ -351,6 +376,7 @@ export type TestUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type TestScalarRelationFilter = {
@@ -375,6 +401,7 @@ export type TestCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  module?: Prisma.SortOrder
 }
 
 export type TestAvgOrderByAggregateInput = {
@@ -389,6 +416,7 @@ export type TestMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  module?: Prisma.SortOrder
 }
 
 export type TestMinOrderByAggregateInput = {
@@ -398,6 +426,7 @@ export type TestMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  module?: Prisma.SortOrder
 }
 
 export type TestSumOrderByAggregateInput = {
@@ -475,12 +504,28 @@ export type TestUpdateOneRequiredWithoutPassagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TestUpdateToOneWithWhereWithoutPassagesInput, Prisma.TestUpdateWithoutPassagesInput>, Prisma.TestUncheckedUpdateWithoutPassagesInput>
 }
 
+export type TestCreateNestedOneWithoutListeningSectionsInput = {
+  create?: Prisma.XOR<Prisma.TestCreateWithoutListeningSectionsInput, Prisma.TestUncheckedCreateWithoutListeningSectionsInput>
+  connectOrCreate?: Prisma.TestCreateOrConnectWithoutListeningSectionsInput
+  connect?: Prisma.TestWhereUniqueInput
+}
+
+export type TestUpdateOneRequiredWithoutListeningSectionsNestedInput = {
+  create?: Prisma.XOR<Prisma.TestCreateWithoutListeningSectionsInput, Prisma.TestUncheckedCreateWithoutListeningSectionsInput>
+  connectOrCreate?: Prisma.TestCreateOrConnectWithoutListeningSectionsInput
+  upsert?: Prisma.TestUpsertWithoutListeningSectionsInput
+  connect?: Prisma.TestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TestUpdateToOneWithWhereWithoutListeningSectionsInput, Prisma.TestUpdateWithoutListeningSectionsInput>, Prisma.TestUncheckedUpdateWithoutListeningSectionsInput>
+}
+
 export type TestCreateWithoutAttemptsInput = {
   name: string
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  module?: string
   passages?: Prisma.PassageCreateNestedManyWithoutTestInput
+  listeningSections?: Prisma.ListeningSectionCreateNestedManyWithoutTestInput
   book: Prisma.BookCreateNestedOneWithoutTestsInput
 }
 
@@ -491,7 +536,9 @@ export type TestUncheckedCreateWithoutAttemptsInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  module?: string
   passages?: Prisma.PassageUncheckedCreateNestedManyWithoutTestInput
+  listeningSections?: Prisma.ListeningSectionUncheckedCreateNestedManyWithoutTestInput
 }
 
 export type TestCreateOrConnectWithoutAttemptsInput = {
@@ -515,7 +562,9 @@ export type TestUpdateWithoutAttemptsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
   passages?: Prisma.PassageUpdateManyWithoutTestNestedInput
+  listeningSections?: Prisma.ListeningSectionUpdateManyWithoutTestNestedInput
   book?: Prisma.BookUpdateOneRequiredWithoutTestsNestedInput
 }
 
@@ -526,7 +575,9 @@ export type TestUncheckedUpdateWithoutAttemptsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
   passages?: Prisma.PassageUncheckedUpdateManyWithoutTestNestedInput
+  listeningSections?: Prisma.ListeningSectionUncheckedUpdateManyWithoutTestNestedInput
 }
 
 export type TestCreateWithoutBookInput = {
@@ -534,8 +585,10 @@ export type TestCreateWithoutBookInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  module?: string
   attempts?: Prisma.AttemptCreateNestedManyWithoutTestInput
   passages?: Prisma.PassageCreateNestedManyWithoutTestInput
+  listeningSections?: Prisma.ListeningSectionCreateNestedManyWithoutTestInput
 }
 
 export type TestUncheckedCreateWithoutBookInput = {
@@ -544,8 +597,10 @@ export type TestUncheckedCreateWithoutBookInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  module?: string
   attempts?: Prisma.AttemptUncheckedCreateNestedManyWithoutTestInput
   passages?: Prisma.PassageUncheckedCreateNestedManyWithoutTestInput
+  listeningSections?: Prisma.ListeningSectionUncheckedCreateNestedManyWithoutTestInput
 }
 
 export type TestCreateOrConnectWithoutBookInput = {
@@ -584,6 +639,7 @@ export type TestScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Test"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Test"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Test"> | Date | string
+  module?: Prisma.StringFilter<"Test"> | string
 }
 
 export type TestCreateWithoutPassagesInput = {
@@ -591,7 +647,9 @@ export type TestCreateWithoutPassagesInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  module?: string
   attempts?: Prisma.AttemptCreateNestedManyWithoutTestInput
+  listeningSections?: Prisma.ListeningSectionCreateNestedManyWithoutTestInput
   book: Prisma.BookCreateNestedOneWithoutTestsInput
 }
 
@@ -602,7 +660,9 @@ export type TestUncheckedCreateWithoutPassagesInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  module?: string
   attempts?: Prisma.AttemptUncheckedCreateNestedManyWithoutTestInput
+  listeningSections?: Prisma.ListeningSectionUncheckedCreateNestedManyWithoutTestInput
 }
 
 export type TestCreateOrConnectWithoutPassagesInput = {
@@ -626,7 +686,9 @@ export type TestUpdateWithoutPassagesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.AttemptUpdateManyWithoutTestNestedInput
+  listeningSections?: Prisma.ListeningSectionUpdateManyWithoutTestNestedInput
   book?: Prisma.BookUpdateOneRequiredWithoutTestsNestedInput
 }
 
@@ -637,7 +699,71 @@ export type TestUncheckedUpdateWithoutPassagesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.AttemptUncheckedUpdateManyWithoutTestNestedInput
+  listeningSections?: Prisma.ListeningSectionUncheckedUpdateManyWithoutTestNestedInput
+}
+
+export type TestCreateWithoutListeningSectionsInput = {
+  name: string
+  description?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  module?: string
+  attempts?: Prisma.AttemptCreateNestedManyWithoutTestInput
+  passages?: Prisma.PassageCreateNestedManyWithoutTestInput
+  book: Prisma.BookCreateNestedOneWithoutTestsInput
+}
+
+export type TestUncheckedCreateWithoutListeningSectionsInput = {
+  id?: number
+  bookId: number
+  name: string
+  description?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  module?: string
+  attempts?: Prisma.AttemptUncheckedCreateNestedManyWithoutTestInput
+  passages?: Prisma.PassageUncheckedCreateNestedManyWithoutTestInput
+}
+
+export type TestCreateOrConnectWithoutListeningSectionsInput = {
+  where: Prisma.TestWhereUniqueInput
+  create: Prisma.XOR<Prisma.TestCreateWithoutListeningSectionsInput, Prisma.TestUncheckedCreateWithoutListeningSectionsInput>
+}
+
+export type TestUpsertWithoutListeningSectionsInput = {
+  update: Prisma.XOR<Prisma.TestUpdateWithoutListeningSectionsInput, Prisma.TestUncheckedUpdateWithoutListeningSectionsInput>
+  create: Prisma.XOR<Prisma.TestCreateWithoutListeningSectionsInput, Prisma.TestUncheckedCreateWithoutListeningSectionsInput>
+  where?: Prisma.TestWhereInput
+}
+
+export type TestUpdateToOneWithWhereWithoutListeningSectionsInput = {
+  where?: Prisma.TestWhereInput
+  data: Prisma.XOR<Prisma.TestUpdateWithoutListeningSectionsInput, Prisma.TestUncheckedUpdateWithoutListeningSectionsInput>
+}
+
+export type TestUpdateWithoutListeningSectionsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.AttemptUpdateManyWithoutTestNestedInput
+  passages?: Prisma.PassageUpdateManyWithoutTestNestedInput
+  book?: Prisma.BookUpdateOneRequiredWithoutTestsNestedInput
+}
+
+export type TestUncheckedUpdateWithoutListeningSectionsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  bookId?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
+  attempts?: Prisma.AttemptUncheckedUpdateManyWithoutTestNestedInput
+  passages?: Prisma.PassageUncheckedUpdateManyWithoutTestNestedInput
 }
 
 export type TestCreateManyBookInput = {
@@ -646,6 +772,7 @@ export type TestCreateManyBookInput = {
   description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  module?: string
 }
 
 export type TestUpdateWithoutBookInput = {
@@ -653,8 +780,10 @@ export type TestUpdateWithoutBookInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.AttemptUpdateManyWithoutTestNestedInput
   passages?: Prisma.PassageUpdateManyWithoutTestNestedInput
+  listeningSections?: Prisma.ListeningSectionUpdateManyWithoutTestNestedInput
 }
 
 export type TestUncheckedUpdateWithoutBookInput = {
@@ -663,8 +792,10 @@ export type TestUncheckedUpdateWithoutBookInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.AttemptUncheckedUpdateManyWithoutTestNestedInput
   passages?: Prisma.PassageUncheckedUpdateManyWithoutTestNestedInput
+  listeningSections?: Prisma.ListeningSectionUncheckedUpdateManyWithoutTestNestedInput
 }
 
 export type TestUncheckedUpdateManyWithoutBookInput = {
@@ -673,6 +804,7 @@ export type TestUncheckedUpdateManyWithoutBookInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  module?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -683,11 +815,13 @@ export type TestUncheckedUpdateManyWithoutBookInput = {
 export type TestCountOutputType = {
   attempts: number
   passages: number
+  listeningSections: number
 }
 
 export type TestCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attempts?: boolean | TestCountOutputTypeCountAttemptsArgs
   passages?: boolean | TestCountOutputTypeCountPassagesArgs
+  listeningSections?: boolean | TestCountOutputTypeCountListeningSectionsArgs
 }
 
 /**
@@ -714,6 +848,13 @@ export type TestCountOutputTypeCountPassagesArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.PassageWhereInput
 }
 
+/**
+ * TestCountOutputType without action
+ */
+export type TestCountOutputTypeCountListeningSectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ListeningSectionWhereInput
+}
+
 
 export type TestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -722,8 +863,10 @@ export type TestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   description?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  module?: boolean
   attempts?: boolean | Prisma.Test$attemptsArgs<ExtArgs>
   passages?: boolean | Prisma.Test$passagesArgs<ExtArgs>
+  listeningSections?: boolean | Prisma.Test$listeningSectionsArgs<ExtArgs>
   book?: boolean | Prisma.BookDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.TestCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["test"]>
@@ -735,6 +878,7 @@ export type TestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  module?: boolean
   book?: boolean | Prisma.BookDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["test"]>
 
@@ -745,6 +889,7 @@ export type TestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  module?: boolean
   book?: boolean | Prisma.BookDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["test"]>
 
@@ -755,12 +900,14 @@ export type TestSelectScalar = {
   description?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  module?: boolean
 }
 
-export type TestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookId" | "name" | "description" | "createdAt" | "updatedAt", ExtArgs["result"]["test"]>
+export type TestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookId" | "name" | "description" | "createdAt" | "updatedAt" | "module", ExtArgs["result"]["test"]>
 export type TestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attempts?: boolean | Prisma.Test$attemptsArgs<ExtArgs>
   passages?: boolean | Prisma.Test$passagesArgs<ExtArgs>
+  listeningSections?: boolean | Prisma.Test$listeningSectionsArgs<ExtArgs>
   book?: boolean | Prisma.BookDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.TestCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -776,6 +923,7 @@ export type $TestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     attempts: Prisma.$AttemptPayload<ExtArgs>[]
     passages: Prisma.$PassagePayload<ExtArgs>[]
+    listeningSections: Prisma.$ListeningSectionPayload<ExtArgs>[]
     book: Prisma.$BookPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -785,6 +933,7 @@ export type $TestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     description: string | null
     createdAt: Date
     updatedAt: Date
+    module: string
   }, ExtArgs["result"]["test"]>
   composites: {}
 }
@@ -1181,6 +1330,7 @@ export interface Prisma__TestClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   attempts<T extends Prisma.Test$attemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Test$attemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   passages<T extends Prisma.Test$passagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Test$passagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PassagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  listeningSections<T extends Prisma.Test$listeningSectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Test$listeningSectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListeningSectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   book<T extends Prisma.BookDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BookDefaultArgs<ExtArgs>>): Prisma.Prisma__BookClient<runtime.Types.Result.GetResult<Prisma.$BookPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1217,6 +1367,7 @@ export interface TestFieldRefs {
   readonly description: Prisma.FieldRef<"Test", 'String'>
   readonly createdAt: Prisma.FieldRef<"Test", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Test", 'DateTime'>
+  readonly module: Prisma.FieldRef<"Test", 'String'>
 }
     
 
@@ -1663,6 +1814,30 @@ export type Test$passagesArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.PassageScalarFieldEnum | Prisma.PassageScalarFieldEnum[]
+}
+
+/**
+ * Test.listeningSections
+ */
+export type Test$listeningSectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ListeningSection
+   */
+  select?: Prisma.ListeningSectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ListeningSection
+   */
+  omit?: Prisma.ListeningSectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListeningSectionInclude<ExtArgs> | null
+  where?: Prisma.ListeningSectionWhereInput
+  orderBy?: Prisma.ListeningSectionOrderByWithRelationInput | Prisma.ListeningSectionOrderByWithRelationInput[]
+  cursor?: Prisma.ListeningSectionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ListeningSectionScalarFieldEnum | Prisma.ListeningSectionScalarFieldEnum[]
 }
 
 /**

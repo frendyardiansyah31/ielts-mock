@@ -403,6 +403,7 @@ export const ModelName = {
   Book: 'Book',
   Test: 'Test',
   Passage: 'Passage',
+  ListeningSection: 'ListeningSection',
   QuestionGroup: 'QuestionGroup',
   Question: 'Question',
   Option: 'Option'
@@ -421,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "attempt" | "attemptAnswer" | "book" | "test" | "passage" | "questionGroup" | "question" | "option"
+    modelProps: "user" | "attempt" | "attemptAnswer" | "book" | "test" | "passage" | "listeningSection" | "questionGroup" | "question" | "option"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -869,6 +870,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ListeningSection: {
+      payload: Prisma.$ListeningSectionPayload<ExtArgs>
+      fields: Prisma.ListeningSectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ListeningSectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListeningSectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ListeningSectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListeningSectionPayload>
+        }
+        findFirst: {
+          args: Prisma.ListeningSectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListeningSectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ListeningSectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListeningSectionPayload>
+        }
+        findMany: {
+          args: Prisma.ListeningSectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListeningSectionPayload>[]
+        }
+        create: {
+          args: Prisma.ListeningSectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListeningSectionPayload>
+        }
+        createMany: {
+          args: Prisma.ListeningSectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ListeningSectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListeningSectionPayload>[]
+        }
+        delete: {
+          args: Prisma.ListeningSectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListeningSectionPayload>
+        }
+        update: {
+          args: Prisma.ListeningSectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListeningSectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ListeningSectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ListeningSectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ListeningSectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListeningSectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ListeningSectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ListeningSectionPayload>
+        }
+        aggregate: {
+          args: Prisma.ListeningSectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateListeningSection>
+        }
+        groupBy: {
+          args: Prisma.ListeningSectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ListeningSectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ListeningSectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ListeningSectionCountAggregateOutputType> | number
+        }
+      }
+    }
     QuestionGroup: {
       payload: Prisma.$QuestionGroupPayload<ExtArgs>
       fields: Prisma.QuestionGroupFieldRefs
@@ -1190,7 +1265,8 @@ export const TestScalarFieldEnum = {
   name: 'name',
   description: 'description',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  module: 'module'
 } as const
 
 export type TestScalarFieldEnum = (typeof TestScalarFieldEnum)[keyof typeof TestScalarFieldEnum]
@@ -1210,9 +1286,24 @@ export const PassageScalarFieldEnum = {
 export type PassageScalarFieldEnum = (typeof PassageScalarFieldEnum)[keyof typeof PassageScalarFieldEnum]
 
 
+export const ListeningSectionScalarFieldEnum = {
+  id: 'id',
+  testId: 'testId',
+  title: 'title',
+  audioUrl: 'audioUrl',
+  audioDurationSeconds: 'audioDurationSeconds',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ListeningSectionScalarFieldEnum = (typeof ListeningSectionScalarFieldEnum)[keyof typeof ListeningSectionScalarFieldEnum]
+
+
 export const QuestionGroupScalarFieldEnum = {
   id: 'id',
   passageId: 'passageId',
+  listeningSectionId: 'listeningSectionId',
   type: 'type',
   instructions: 'instructions',
   questionData: 'questionData',
@@ -1539,6 +1630,7 @@ export type GlobalOmitConfig = {
   book?: Prisma.BookOmit
   test?: Prisma.TestOmit
   passage?: Prisma.PassageOmit
+  listeningSection?: Prisma.ListeningSectionOmit
   questionGroup?: Prisma.QuestionGroupOmit
   question?: Prisma.QuestionOmit
   option?: Prisma.OptionOmit

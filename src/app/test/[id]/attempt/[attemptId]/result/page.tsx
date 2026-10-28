@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import ListeningResultView from "@/features/listening/components/ListeningResultView";
+import { getListeningResult } from "@/features/listening/queries";
 import {
   getAcceptedAnswers,
   isTypedQuestionType,
@@ -23,6 +25,21 @@ export default async function ResultPage({ params }: ResultPageProps) {
 
   if (Number.isNaN(testId) || Number.isNaN(attemptIdNumber)) {
     notFound();
+  }
+
+  const attemptModule = await prisma.attempt.findUnique({
+    where: { id: attemptIdNumber },
+    select: { test: { select: { module: true } } },
+  });
+
+  if (attemptModule?.test.module === "listening") {
+    const result = await getListeningResult(testId, attemptIdNumber);
+
+    if (!result) {
+      notFound();
+    }
+
+    return <ListeningResultView result={result} />;
   }
 
   const attempt = await prisma.attempt.findUnique({

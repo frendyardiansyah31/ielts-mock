@@ -72,6 +72,11 @@ export type Test = Prisma.TestModel
  */
 export type Passage = Prisma.PassageModel
 /**
+ * Model ListeningSection
+ * 
+ */
+export type ListeningSection = Prisma.ListeningSectionModel
+/**
  * Model QuestionGroup
  * 
  */

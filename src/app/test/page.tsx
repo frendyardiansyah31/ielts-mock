@@ -5,6 +5,13 @@ export default async function TestListPage() {
   const tests = await prisma.test.findMany({
     include: {
       book: true,
+      listeningSections: {
+        include: {
+          questionGroups: {
+            include: { _count: { select: { questions: true } } },
+          },
+        },
+      },
       passages: {
         include: {
           questionGroups: {
@@ -30,11 +37,11 @@ export default async function TestListPage() {
         <p className="text-sm text-gray-500">IELTS Mock</p>
 
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">
-          Reading Tests
+          Practice Tests
         </h1>
 
         <p className="mt-1 text-sm text-gray-500">
-          Choose a test to begin your IELTS Reading practice.
+          Choose a test to begin your IELTS practice.
         </p>
       </div>
 
@@ -45,12 +52,14 @@ export default async function TestListPage() {
       ) : (
         <div className="space-y-4">
           {tests.map((test) => {
-            const passageCount = test.passages.length;
+            const isListening = test.module === "listening";
+            const parts = isListening ? test.listeningSections : test.passages;
+            const passageCount = parts.length;
 
-            const questionCount = test.passages.reduce(
-              (total, passage) =>
+            const questionCount = parts.reduce(
+              (total, part) =>
                 total +
-                passage.questionGroups.reduce(
+                part.questionGroups.reduce(
                   (groupTotal, group) => groupTotal + group._count.questions,
                   0,
                 ),
@@ -76,7 +85,7 @@ export default async function TestListPage() {
 
                 <div className="mt-4 flex items-center justify-between">
                   <p className="text-sm text-gray-500">
-                    {passageCount} passage
+                    {passageCount} {isListening ? "section" : "passage"}
                     {passageCount !== 1 ? "s" : ""} · {questionCount} question
                     {questionCount !== 1 ? "s" : ""}
                   </p>

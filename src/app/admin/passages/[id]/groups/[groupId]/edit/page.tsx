@@ -86,7 +86,11 @@ export default async function EditQuestionGroupPage({
     },
   });
 
-  if (!questionGroup || questionGroup.passageId !== passageId) {
+  if (
+    !questionGroup ||
+    !questionGroup.passage ||
+    questionGroup.passageId !== passageId
+  ) {
     notFound();
   }
 

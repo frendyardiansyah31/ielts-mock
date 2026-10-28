@@ -69,15 +69,17 @@ model Book {
 }
 
 model Test {
-  id          Int       @id @default(autoincrement())
-  bookId      Int       @map("book_id")
-  name        String
-  description String?
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
-  attempts    Attempt[]
-  passages    Passage[]
-  book        Book      @relation(fields: [bookId], references: [id])
+  id                Int                @id @default(autoincrement())
+  bookId            Int                @map("book_id")
+  name              String
+  description       String?
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  module            String             @default("reading")
+  attempts          Attempt[]
+  passages          Passage[]
+  listeningSections ListeningSection[]
+  book              Book               @relation(fields: [bookId], references: [id])
 
   @@index([bookId])
   @@map("tests")
@@ -99,19 +101,38 @@ model Passage {
   @@map("passages")
 }
 
+model ListeningSection {
+  id                   Int             @id @default(autoincrement())
+  testId               Int             @map("test_id")
+  title                String
+  audioUrl             String          @map("audio_url")
+  audioDurationSeconds Int?            @map("audio_duration_seconds")
+  sortOrder            Int             @map("sort_order")
+  createdAt            DateTime        @default(now()) @map("created_at")
+  updatedAt            DateTime        @updatedAt @map("updated_at")
+  test                 Test            @relation(fields: [testId], references: [id], onDelete: Cascade)
+  questionGroups       QuestionGroup[]
+
+  @@index([testId])
+  @@map("listening_sections")
+}
+
 model QuestionGroup {
-  id           Int        @id @default(autoincrement())
-  passageId    Int        @map("passage_id")
-  type         String
-  instructions String
-  questionData Json?      @map("question_data")
-  sortOrder    Int        @map("sort_order")
-  createdAt    DateTime   @default(now()) @map("created_at")
-  updatedAt    DateTime   @updatedAt @map("updated_at")
-  passage      Passage    @relation(fields: [passageId], references: [id], onDelete: Cascade)
-  questions    Question[]
+  id                 Int               @id @default(autoincrement())
+  passageId          Int?              @map("passage_id")
+  listeningSectionId Int?              @map("listening_section_id")
+  type               String
+  instructions       String
+  questionData       Json?             @map("question_data")
+  sortOrder          Int               @map("sort_order")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+  passage            Passage?          @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  listeningSection   ListeningSection? @relation(fields: [listeningSectionId], references: [id], onDelete: Cascade)
+  questions          Question[]
 
   @@index([passageId])
+  @@index([listeningSectionId])
   @@map("question_groups")
 }
 

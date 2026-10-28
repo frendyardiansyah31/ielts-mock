@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import TestForm from "../TestForm";
 import { updateTest } from "../actions";
+import ListeningSectionsPanel from "@/features/listening/components/ListeningSectionsPanel";
 
 type TestPageProps = {
   params: Promise<{
@@ -24,6 +25,14 @@ export default async function TestDetailPage({ params }: TestPageProps) {
         id: testId,
       },
       include: {
+        listeningSections: {
+          orderBy: { sortOrder: "asc" },
+          include: {
+            questionGroups: {
+              include: { _count: { select: { questions: true } } },
+            },
+          },
+        },
         passages: {
           orderBy: { sortOrder: "asc" },
           include: {
@@ -71,62 +80,77 @@ export default async function TestDetailPage({ params }: TestPageProps) {
         />
       </section>
 
-      <section className="mt-8 rounded-xl border border-gray-200 bg-white shadow-sm">
-        <div className="border-b border-gray-200 px-6 py-4">
-          <h2 className="text-base font-semibold text-gray-900">
-            Passages in this test
-          </h2>
-        </div>
+      {test.module === "listening" ? (
+        <ListeningSectionsPanel
+          testId={test.id}
+          sections={test.listeningSections.map((section) => ({
+            id: section.id,
+            title: section.title,
+            sortOrder: section.sortOrder,
+            questionCount: section.questionGroups.reduce(
+              (sum, group) => sum + group._count.questions,
+              0,
+            ),
+          }))}
+        />
+      ) : (
+        <section className="mt-8 rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="border-b border-gray-200 px-6 py-4">
+            <h2 className="text-base font-semibold text-gray-900">
+              Passages in this test
+            </h2>
+          </div>
 
-        <div className="px-6">
-          {test.passages.length === 0 ? (
-            <p className="py-8 text-sm text-gray-500">No passages yet.</p>
-          ) : (
-            <ul>
-              {test.passages.map((passage) => {
-                const questionCount = passage.questionGroups.reduce(
-                  (sum, group) => sum + group._count.questions,
-                  0,
-                );
+          <div className="px-6">
+            {test.passages.length === 0 ? (
+              <p className="py-8 text-sm text-gray-500">No passages yet.</p>
+            ) : (
+              <ul>
+                {test.passages.map((passage) => {
+                  const questionCount = passage.questionGroups.reduce(
+                    (sum, group) => sum + group._count.questions,
+                    0,
+                  );
 
-                return (
-                  <li
-                    key={passage.id}
-                    className="flex items-center justify-between border-b border-gray-100 py-4 last:border-b-0"
-                  >
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">
-                        {passage.sortOrder}. {passage.title}
-                      </p>
+                  return (
+                    <li
+                      key={passage.id}
+                      className="flex items-center justify-between border-b border-gray-100 py-4 last:border-b-0"
+                    >
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">
+                          {passage.sortOrder}. {passage.title}
+                        </p>
 
-                      <p className="mt-1 text-sm text-gray-500">
-                        {questionCount} question
-                        {questionCount === 1 ? "" : "s"}
-                      </p>
-                    </div>
+                        <p className="mt-1 text-sm text-gray-500">
+                          {questionCount} question
+                          {questionCount === 1 ? "" : "s"}
+                        </p>
+                      </div>
 
-                    <div className="flex gap-4">
-                      <a
-                        href={`/admin/passages/${passage.id}`}
-                        className="text-sm font-medium text-gray-600 hover:text-gray-900"
-                      >
-                        Questions
-                      </a>
+                      <div className="flex gap-4">
+                        <a
+                          href={`/admin/passages/${passage.id}`}
+                          className="text-sm font-medium text-gray-600 hover:text-gray-900"
+                        >
+                          Questions
+                        </a>
 
-                      <a
-                        href={`/admin/passages/${passage.id}/edit`}
-                        className="text-sm font-medium text-gray-600 hover:text-gray-900"
-                      >
-                        Edit
-                      </a>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </section>
+                        <a
+                          href={`/admin/passages/${passage.id}/edit`}
+                          className="text-sm font-medium text-gray-600 hover:text-gray-900"
+                        >
+                          Edit
+                        </a>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

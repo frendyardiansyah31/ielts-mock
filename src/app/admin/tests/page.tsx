@@ -29,7 +29,7 @@ export default async function TestsPage() {
         </h1>
 
         <p className="mt-1 text-sm text-gray-500">
-          Manage IELTS Reading tests.
+          Manage IELTS Reading and Listening tests.
         </p>
       </div>
 
@@ -42,7 +42,12 @@ export default async function TestsPage() {
           </p>
         </div>
 
-        <TestForm action={createTest} books={books} submitLabel="Create test" />
+        <TestForm
+          action={createTest}
+          books={books}
+          showModule
+          submitLabel="Create test"
+        />
       </section>
 
       <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -68,7 +73,7 @@ export default async function TestsPage() {
                     </p>
 
                     <p className="mt-1 text-sm text-gray-500">
-                      {test.book.name}
+                      {test.book.name} · {test.module === "listening" ? "Listening" : "Reading"}
                     </p>
 
                     {test.description && (

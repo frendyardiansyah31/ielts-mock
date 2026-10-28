@@ -17,6 +17,8 @@ type TestFormProps = {
   initialBookId?: number;
   initialName?: string;
   initialDescription?: string;
+  // Module is chosen when the test is created and cannot change afterwards.
+  showModule?: boolean;
   submitLabel: string;
 };
 
@@ -31,6 +33,7 @@ export default function TestForm({
   initialBookId,
   initialName = "",
   initialDescription = "",
+  showModule = false,
   submitLabel,
 }: TestFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
@@ -75,6 +78,27 @@ export default function TestForm({
           ))}
         </select>
       </div>
+
+      {showModule && (
+        <div>
+          <label
+            htmlFor="module"
+            className="mb-2 block text-sm font-medium text-gray-700"
+          >
+            Module
+          </label>
+
+          <select
+            id="module"
+            name="module"
+            defaultValue="reading"
+            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
+          >
+            <option value="reading">Reading</option>
+            <option value="listening">Listening</option>
+          </select>
+        </div>
+      )}
 
       <div>
         <label

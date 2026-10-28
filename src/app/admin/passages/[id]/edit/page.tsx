@@ -47,7 +47,7 @@ export default async function EditQuestionGroupPage({
     },
   });
 
-  if (!questionGroup) {
+  if (!questionGroup || !questionGroup.passage) {
     notFound();
   }
   const initialQuestions = questionGroup.questions.map((question) => ({

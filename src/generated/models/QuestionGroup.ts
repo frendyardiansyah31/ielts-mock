@@ -29,18 +29,21 @@ export type AggregateQuestionGroup = {
 export type QuestionGroupAvgAggregateOutputType = {
   id: number | null
   passageId: number | null
+  listeningSectionId: number | null
   sortOrder: number | null
 }
 
 export type QuestionGroupSumAggregateOutputType = {
   id: number | null
   passageId: number | null
+  listeningSectionId: number | null
   sortOrder: number | null
 }
 
 export type QuestionGroupMinAggregateOutputType = {
   id: number | null
   passageId: number | null
+  listeningSectionId: number | null
   type: string | null
   instructions: string | null
   sortOrder: number | null
@@ -51,6 +54,7 @@ export type QuestionGroupMinAggregateOutputType = {
 export type QuestionGroupMaxAggregateOutputType = {
   id: number | null
   passageId: number | null
+  listeningSectionId: number | null
   type: string | null
   instructions: string | null
   sortOrder: number | null
@@ -61,6 +65,7 @@ export type QuestionGroupMaxAggregateOutputType = {
 export type QuestionGroupCountAggregateOutputType = {
   id: number
   passageId: number
+  listeningSectionId: number
   type: number
   instructions: number
   questionData: number
@@ -74,18 +79,21 @@ export type QuestionGroupCountAggregateOutputType = {
 export type QuestionGroupAvgAggregateInputType = {
   id?: true
   passageId?: true
+  listeningSectionId?: true
   sortOrder?: true
 }
 
 export type QuestionGroupSumAggregateInputType = {
   id?: true
   passageId?: true
+  listeningSectionId?: true
   sortOrder?: true
 }
 
 export type QuestionGroupMinAggregateInputType = {
   id?: true
   passageId?: true
+  listeningSectionId?: true
   type?: true
   instructions?: true
   sortOrder?: true
@@ -96,6 +104,7 @@ export type QuestionGroupMinAggregateInputType = {
 export type QuestionGroupMaxAggregateInputType = {
   id?: true
   passageId?: true
+  listeningSectionId?: true
   type?: true
   instructions?: true
   sortOrder?: true
@@ -106,6 +115,7 @@ export type QuestionGroupMaxAggregateInputType = {
 export type QuestionGroupCountAggregateInputType = {
   id?: true
   passageId?: true
+  listeningSectionId?: true
   type?: true
   instructions?: true
   questionData?: true
@@ -203,7 +213,8 @@ export type QuestionGroupGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 
 export type QuestionGroupGroupByOutputType = {
   id: number
-  passageId: number
+  passageId: number | null
+  listeningSectionId: number | null
   type: string
   instructions: string
   questionData: runtime.JsonValue | null
@@ -237,20 +248,23 @@ export type QuestionGroupWhereInput = {
   OR?: Prisma.QuestionGroupWhereInput[]
   NOT?: Prisma.QuestionGroupWhereInput | Prisma.QuestionGroupWhereInput[]
   id?: Prisma.IntFilter<"QuestionGroup"> | number
-  passageId?: Prisma.IntFilter<"QuestionGroup"> | number
+  passageId?: Prisma.IntNullableFilter<"QuestionGroup"> | number | null
+  listeningSectionId?: Prisma.IntNullableFilter<"QuestionGroup"> | number | null
   type?: Prisma.StringFilter<"QuestionGroup"> | string
   instructions?: Prisma.StringFilter<"QuestionGroup"> | string
   questionData?: Prisma.JsonNullableFilter<"QuestionGroup">
   sortOrder?: Prisma.IntFilter<"QuestionGroup"> | number
   createdAt?: Prisma.DateTimeFilter<"QuestionGroup"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"QuestionGroup"> | Date | string
-  passage?: Prisma.XOR<Prisma.PassageScalarRelationFilter, Prisma.PassageWhereInput>
+  passage?: Prisma.XOR<Prisma.PassageNullableScalarRelationFilter, Prisma.PassageWhereInput> | null
+  listeningSection?: Prisma.XOR<Prisma.ListeningSectionNullableScalarRelationFilter, Prisma.ListeningSectionWhereInput> | null
   questions?: Prisma.QuestionListRelationFilter
 }
 
 export type QuestionGroupOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  passageId?: Prisma.SortOrder
+  passageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  listeningSectionId?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   instructions?: Prisma.SortOrder
   questionData?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -258,6 +272,7 @@ export type QuestionGroupOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   passage?: Prisma.PassageOrderByWithRelationInput
+  listeningSection?: Prisma.ListeningSectionOrderByWithRelationInput
   questions?: Prisma.QuestionOrderByRelationAggregateInput
 }
 
@@ -266,20 +281,23 @@ export type QuestionGroupWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.QuestionGroupWhereInput | Prisma.QuestionGroupWhereInput[]
   OR?: Prisma.QuestionGroupWhereInput[]
   NOT?: Prisma.QuestionGroupWhereInput | Prisma.QuestionGroupWhereInput[]
-  passageId?: Prisma.IntFilter<"QuestionGroup"> | number
+  passageId?: Prisma.IntNullableFilter<"QuestionGroup"> | number | null
+  listeningSectionId?: Prisma.IntNullableFilter<"QuestionGroup"> | number | null
   type?: Prisma.StringFilter<"QuestionGroup"> | string
   instructions?: Prisma.StringFilter<"QuestionGroup"> | string
   questionData?: Prisma.JsonNullableFilter<"QuestionGroup">
   sortOrder?: Prisma.IntFilter<"QuestionGroup"> | number
   createdAt?: Prisma.DateTimeFilter<"QuestionGroup"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"QuestionGroup"> | Date | string
-  passage?: Prisma.XOR<Prisma.PassageScalarRelationFilter, Prisma.PassageWhereInput>
+  passage?: Prisma.XOR<Prisma.PassageNullableScalarRelationFilter, Prisma.PassageWhereInput> | null
+  listeningSection?: Prisma.XOR<Prisma.ListeningSectionNullableScalarRelationFilter, Prisma.ListeningSectionWhereInput> | null
   questions?: Prisma.QuestionListRelationFilter
 }, "id">
 
 export type QuestionGroupOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  passageId?: Prisma.SortOrder
+  passageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  listeningSectionId?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   instructions?: Prisma.SortOrder
   questionData?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -298,7 +316,8 @@ export type QuestionGroupScalarWhereWithAggregatesInput = {
   OR?: Prisma.QuestionGroupScalarWhereWithAggregatesInput[]
   NOT?: Prisma.QuestionGroupScalarWhereWithAggregatesInput | Prisma.QuestionGroupScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"QuestionGroup"> | number
-  passageId?: Prisma.IntWithAggregatesFilter<"QuestionGroup"> | number
+  passageId?: Prisma.IntNullableWithAggregatesFilter<"QuestionGroup"> | number | null
+  listeningSectionId?: Prisma.IntNullableWithAggregatesFilter<"QuestionGroup"> | number | null
   type?: Prisma.StringWithAggregatesFilter<"QuestionGroup"> | string
   instructions?: Prisma.StringWithAggregatesFilter<"QuestionGroup"> | string
   questionData?: Prisma.JsonNullableWithAggregatesFilter<"QuestionGroup">
@@ -314,13 +333,15 @@ export type QuestionGroupCreateInput = {
   sortOrder: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  passage: Prisma.PassageCreateNestedOneWithoutQuestionGroupsInput
+  passage?: Prisma.PassageCreateNestedOneWithoutQuestionGroupsInput
+  listeningSection?: Prisma.ListeningSectionCreateNestedOneWithoutQuestionGroupsInput
   questions?: Prisma.QuestionCreateNestedManyWithoutQuestionGroupInput
 }
 
 export type QuestionGroupUncheckedCreateInput = {
   id?: number
-  passageId: number
+  passageId?: number | null
+  listeningSectionId?: number | null
   type: string
   instructions: string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -337,13 +358,15 @@ export type QuestionGroupUpdateInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  passage?: Prisma.PassageUpdateOneRequiredWithoutQuestionGroupsNestedInput
+  passage?: Prisma.PassageUpdateOneWithoutQuestionGroupsNestedInput
+  listeningSection?: Prisma.ListeningSectionUpdateOneWithoutQuestionGroupsNestedInput
   questions?: Prisma.QuestionUpdateManyWithoutQuestionGroupNestedInput
 }
 
 export type QuestionGroupUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  passageId?: Prisma.IntFieldUpdateOperationsInput | number
+  passageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listeningSectionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -355,7 +378,8 @@ export type QuestionGroupUncheckedUpdateInput = {
 
 export type QuestionGroupCreateManyInput = {
   id?: number
-  passageId: number
+  passageId?: number | null
+  listeningSectionId?: number | null
   type: string
   instructions: string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -375,7 +399,8 @@ export type QuestionGroupUpdateManyMutationInput = {
 
 export type QuestionGroupUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  passageId?: Prisma.IntFieldUpdateOperationsInput | number
+  passageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listeningSectionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -397,6 +422,7 @@ export type QuestionGroupOrderByRelationAggregateInput = {
 export type QuestionGroupCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   passageId?: Prisma.SortOrder
+  listeningSectionId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   instructions?: Prisma.SortOrder
   questionData?: Prisma.SortOrder
@@ -408,12 +434,14 @@ export type QuestionGroupCountOrderByAggregateInput = {
 export type QuestionGroupAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   passageId?: Prisma.SortOrder
+  listeningSectionId?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
 export type QuestionGroupMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   passageId?: Prisma.SortOrder
+  listeningSectionId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   instructions?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -424,6 +452,7 @@ export type QuestionGroupMaxOrderByAggregateInput = {
 export type QuestionGroupMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   passageId?: Prisma.SortOrder
+  listeningSectionId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   instructions?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -434,6 +463,7 @@ export type QuestionGroupMinOrderByAggregateInput = {
 export type QuestionGroupSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   passageId?: Prisma.SortOrder
+  listeningSectionId?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -484,6 +514,48 @@ export type QuestionGroupUncheckedUpdateManyWithoutPassageNestedInput = {
   deleteMany?: Prisma.QuestionGroupScalarWhereInput | Prisma.QuestionGroupScalarWhereInput[]
 }
 
+export type QuestionGroupCreateNestedManyWithoutListeningSectionInput = {
+  create?: Prisma.XOR<Prisma.QuestionGroupCreateWithoutListeningSectionInput, Prisma.QuestionGroupUncheckedCreateWithoutListeningSectionInput> | Prisma.QuestionGroupCreateWithoutListeningSectionInput[] | Prisma.QuestionGroupUncheckedCreateWithoutListeningSectionInput[]
+  connectOrCreate?: Prisma.QuestionGroupCreateOrConnectWithoutListeningSectionInput | Prisma.QuestionGroupCreateOrConnectWithoutListeningSectionInput[]
+  createMany?: Prisma.QuestionGroupCreateManyListeningSectionInputEnvelope
+  connect?: Prisma.QuestionGroupWhereUniqueInput | Prisma.QuestionGroupWhereUniqueInput[]
+}
+
+export type QuestionGroupUncheckedCreateNestedManyWithoutListeningSectionInput = {
+  create?: Prisma.XOR<Prisma.QuestionGroupCreateWithoutListeningSectionInput, Prisma.QuestionGroupUncheckedCreateWithoutListeningSectionInput> | Prisma.QuestionGroupCreateWithoutListeningSectionInput[] | Prisma.QuestionGroupUncheckedCreateWithoutListeningSectionInput[]
+  connectOrCreate?: Prisma.QuestionGroupCreateOrConnectWithoutListeningSectionInput | Prisma.QuestionGroupCreateOrConnectWithoutListeningSectionInput[]
+  createMany?: Prisma.QuestionGroupCreateManyListeningSectionInputEnvelope
+  connect?: Prisma.QuestionGroupWhereUniqueInput | Prisma.QuestionGroupWhereUniqueInput[]
+}
+
+export type QuestionGroupUpdateManyWithoutListeningSectionNestedInput = {
+  create?: Prisma.XOR<Prisma.QuestionGroupCreateWithoutListeningSectionInput, Prisma.QuestionGroupUncheckedCreateWithoutListeningSectionInput> | Prisma.QuestionGroupCreateWithoutListeningSectionInput[] | Prisma.QuestionGroupUncheckedCreateWithoutListeningSectionInput[]
+  connectOrCreate?: Prisma.QuestionGroupCreateOrConnectWithoutListeningSectionInput | Prisma.QuestionGroupCreateOrConnectWithoutListeningSectionInput[]
+  upsert?: Prisma.QuestionGroupUpsertWithWhereUniqueWithoutListeningSectionInput | Prisma.QuestionGroupUpsertWithWhereUniqueWithoutListeningSectionInput[]
+  createMany?: Prisma.QuestionGroupCreateManyListeningSectionInputEnvelope
+  set?: Prisma.QuestionGroupWhereUniqueInput | Prisma.QuestionGroupWhereUniqueInput[]
+  disconnect?: Prisma.QuestionGroupWhereUniqueInput | Prisma.QuestionGroupWhereUniqueInput[]
+  delete?: Prisma.QuestionGroupWhereUniqueInput | Prisma.QuestionGroupWhereUniqueInput[]
+  connect?: Prisma.QuestionGroupWhereUniqueInput | Prisma.QuestionGroupWhereUniqueInput[]
+  update?: Prisma.QuestionGroupUpdateWithWhereUniqueWithoutListeningSectionInput | Prisma.QuestionGroupUpdateWithWhereUniqueWithoutListeningSectionInput[]
+  updateMany?: Prisma.QuestionGroupUpdateManyWithWhereWithoutListeningSectionInput | Prisma.QuestionGroupUpdateManyWithWhereWithoutListeningSectionInput[]
+  deleteMany?: Prisma.QuestionGroupScalarWhereInput | Prisma.QuestionGroupScalarWhereInput[]
+}
+
+export type QuestionGroupUncheckedUpdateManyWithoutListeningSectionNestedInput = {
+  create?: Prisma.XOR<Prisma.QuestionGroupCreateWithoutListeningSectionInput, Prisma.QuestionGroupUncheckedCreateWithoutListeningSectionInput> | Prisma.QuestionGroupCreateWithoutListeningSectionInput[] | Prisma.QuestionGroupUncheckedCreateWithoutListeningSectionInput[]
+  connectOrCreate?: Prisma.QuestionGroupCreateOrConnectWithoutListeningSectionInput | Prisma.QuestionGroupCreateOrConnectWithoutListeningSectionInput[]
+  upsert?: Prisma.QuestionGroupUpsertWithWhereUniqueWithoutListeningSectionInput | Prisma.QuestionGroupUpsertWithWhereUniqueWithoutListeningSectionInput[]
+  createMany?: Prisma.QuestionGroupCreateManyListeningSectionInputEnvelope
+  set?: Prisma.QuestionGroupWhereUniqueInput | Prisma.QuestionGroupWhereUniqueInput[]
+  disconnect?: Prisma.QuestionGroupWhereUniqueInput | Prisma.QuestionGroupWhereUniqueInput[]
+  delete?: Prisma.QuestionGroupWhereUniqueInput | Prisma.QuestionGroupWhereUniqueInput[]
+  connect?: Prisma.QuestionGroupWhereUniqueInput | Prisma.QuestionGroupWhereUniqueInput[]
+  update?: Prisma.QuestionGroupUpdateWithWhereUniqueWithoutListeningSectionInput | Prisma.QuestionGroupUpdateWithWhereUniqueWithoutListeningSectionInput[]
+  updateMany?: Prisma.QuestionGroupUpdateManyWithWhereWithoutListeningSectionInput | Prisma.QuestionGroupUpdateManyWithWhereWithoutListeningSectionInput[]
+  deleteMany?: Prisma.QuestionGroupScalarWhereInput | Prisma.QuestionGroupScalarWhereInput[]
+}
+
 export type QuestionGroupCreateNestedOneWithoutQuestionsInput = {
   create?: Prisma.XOR<Prisma.QuestionGroupCreateWithoutQuestionsInput, Prisma.QuestionGroupUncheckedCreateWithoutQuestionsInput>
   connectOrCreate?: Prisma.QuestionGroupCreateOrConnectWithoutQuestionsInput
@@ -505,11 +577,13 @@ export type QuestionGroupCreateWithoutPassageInput = {
   sortOrder: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  listeningSection?: Prisma.ListeningSectionCreateNestedOneWithoutQuestionGroupsInput
   questions?: Prisma.QuestionCreateNestedManyWithoutQuestionGroupInput
 }
 
 export type QuestionGroupUncheckedCreateWithoutPassageInput = {
   id?: number
+  listeningSectionId?: number | null
   type: string
   instructions: string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -550,13 +624,63 @@ export type QuestionGroupScalarWhereInput = {
   OR?: Prisma.QuestionGroupScalarWhereInput[]
   NOT?: Prisma.QuestionGroupScalarWhereInput | Prisma.QuestionGroupScalarWhereInput[]
   id?: Prisma.IntFilter<"QuestionGroup"> | number
-  passageId?: Prisma.IntFilter<"QuestionGroup"> | number
+  passageId?: Prisma.IntNullableFilter<"QuestionGroup"> | number | null
+  listeningSectionId?: Prisma.IntNullableFilter<"QuestionGroup"> | number | null
   type?: Prisma.StringFilter<"QuestionGroup"> | string
   instructions?: Prisma.StringFilter<"QuestionGroup"> | string
   questionData?: Prisma.JsonNullableFilter<"QuestionGroup">
   sortOrder?: Prisma.IntFilter<"QuestionGroup"> | number
   createdAt?: Prisma.DateTimeFilter<"QuestionGroup"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"QuestionGroup"> | Date | string
+}
+
+export type QuestionGroupCreateWithoutListeningSectionInput = {
+  type: string
+  instructions: string
+  questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  sortOrder: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  passage?: Prisma.PassageCreateNestedOneWithoutQuestionGroupsInput
+  questions?: Prisma.QuestionCreateNestedManyWithoutQuestionGroupInput
+}
+
+export type QuestionGroupUncheckedCreateWithoutListeningSectionInput = {
+  id?: number
+  passageId?: number | null
+  type: string
+  instructions: string
+  questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  sortOrder: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  questions?: Prisma.QuestionUncheckedCreateNestedManyWithoutQuestionGroupInput
+}
+
+export type QuestionGroupCreateOrConnectWithoutListeningSectionInput = {
+  where: Prisma.QuestionGroupWhereUniqueInput
+  create: Prisma.XOR<Prisma.QuestionGroupCreateWithoutListeningSectionInput, Prisma.QuestionGroupUncheckedCreateWithoutListeningSectionInput>
+}
+
+export type QuestionGroupCreateManyListeningSectionInputEnvelope = {
+  data: Prisma.QuestionGroupCreateManyListeningSectionInput | Prisma.QuestionGroupCreateManyListeningSectionInput[]
+  skipDuplicates?: boolean
+}
+
+export type QuestionGroupUpsertWithWhereUniqueWithoutListeningSectionInput = {
+  where: Prisma.QuestionGroupWhereUniqueInput
+  update: Prisma.XOR<Prisma.QuestionGroupUpdateWithoutListeningSectionInput, Prisma.QuestionGroupUncheckedUpdateWithoutListeningSectionInput>
+  create: Prisma.XOR<Prisma.QuestionGroupCreateWithoutListeningSectionInput, Prisma.QuestionGroupUncheckedCreateWithoutListeningSectionInput>
+}
+
+export type QuestionGroupUpdateWithWhereUniqueWithoutListeningSectionInput = {
+  where: Prisma.QuestionGroupWhereUniqueInput
+  data: Prisma.XOR<Prisma.QuestionGroupUpdateWithoutListeningSectionInput, Prisma.QuestionGroupUncheckedUpdateWithoutListeningSectionInput>
+}
+
+export type QuestionGroupUpdateManyWithWhereWithoutListeningSectionInput = {
+  where: Prisma.QuestionGroupScalarWhereInput
+  data: Prisma.XOR<Prisma.QuestionGroupUpdateManyMutationInput, Prisma.QuestionGroupUncheckedUpdateManyWithoutListeningSectionInput>
 }
 
 export type QuestionGroupCreateWithoutQuestionsInput = {
@@ -566,12 +690,14 @@ export type QuestionGroupCreateWithoutQuestionsInput = {
   sortOrder: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  passage: Prisma.PassageCreateNestedOneWithoutQuestionGroupsInput
+  passage?: Prisma.PassageCreateNestedOneWithoutQuestionGroupsInput
+  listeningSection?: Prisma.ListeningSectionCreateNestedOneWithoutQuestionGroupsInput
 }
 
 export type QuestionGroupUncheckedCreateWithoutQuestionsInput = {
   id?: number
-  passageId: number
+  passageId?: number | null
+  listeningSectionId?: number | null
   type: string
   instructions: string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -603,12 +729,14 @@ export type QuestionGroupUpdateWithoutQuestionsInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  passage?: Prisma.PassageUpdateOneRequiredWithoutQuestionGroupsNestedInput
+  passage?: Prisma.PassageUpdateOneWithoutQuestionGroupsNestedInput
+  listeningSection?: Prisma.ListeningSectionUpdateOneWithoutQuestionGroupsNestedInput
 }
 
 export type QuestionGroupUncheckedUpdateWithoutQuestionsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  passageId?: Prisma.IntFieldUpdateOperationsInput | number
+  passageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listeningSectionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -619,6 +747,7 @@ export type QuestionGroupUncheckedUpdateWithoutQuestionsInput = {
 
 export type QuestionGroupCreateManyPassageInput = {
   id?: number
+  listeningSectionId?: number | null
   type: string
   instructions: string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -634,11 +763,13 @@ export type QuestionGroupUpdateWithoutPassageInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listeningSection?: Prisma.ListeningSectionUpdateOneWithoutQuestionGroupsNestedInput
   questions?: Prisma.QuestionUpdateManyWithoutQuestionGroupNestedInput
 }
 
 export type QuestionGroupUncheckedUpdateWithoutPassageInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  listeningSectionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -650,6 +781,52 @@ export type QuestionGroupUncheckedUpdateWithoutPassageInput = {
 
 export type QuestionGroupUncheckedUpdateManyWithoutPassageInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  listeningSectionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  instructions?: Prisma.StringFieldUpdateOperationsInput | string
+  questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type QuestionGroupCreateManyListeningSectionInput = {
+  id?: number
+  passageId?: number | null
+  type: string
+  instructions: string
+  questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  sortOrder: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type QuestionGroupUpdateWithoutListeningSectionInput = {
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  instructions?: Prisma.StringFieldUpdateOperationsInput | string
+  questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  passage?: Prisma.PassageUpdateOneWithoutQuestionGroupsNestedInput
+  questions?: Prisma.QuestionUpdateManyWithoutQuestionGroupNestedInput
+}
+
+export type QuestionGroupUncheckedUpdateWithoutListeningSectionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  passageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  instructions?: Prisma.StringFieldUpdateOperationsInput | string
+  questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  questions?: Prisma.QuestionUncheckedUpdateManyWithoutQuestionGroupNestedInput
+}
+
+export type QuestionGroupUncheckedUpdateManyWithoutListeningSectionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  passageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   type?: Prisma.StringFieldUpdateOperationsInput | string
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   questionData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -692,13 +869,15 @@ export type QuestionGroupCountOutputTypeCountQuestionsArgs<ExtArgs extends runti
 export type QuestionGroupSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   passageId?: boolean
+  listeningSectionId?: boolean
   type?: boolean
   instructions?: boolean
   questionData?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  passage?: boolean | Prisma.PassageDefaultArgs<ExtArgs>
+  passage?: boolean | Prisma.QuestionGroup$passageArgs<ExtArgs>
+  listeningSection?: boolean | Prisma.QuestionGroup$listeningSectionArgs<ExtArgs>
   questions?: boolean | Prisma.QuestionGroup$questionsArgs<ExtArgs>
   _count?: boolean | Prisma.QuestionGroupCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["questionGroup"]>
@@ -706,30 +885,35 @@ export type QuestionGroupSelect<ExtArgs extends runtime.Types.Extensions.Interna
 export type QuestionGroupSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   passageId?: boolean
+  listeningSectionId?: boolean
   type?: boolean
   instructions?: boolean
   questionData?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  passage?: boolean | Prisma.PassageDefaultArgs<ExtArgs>
+  passage?: boolean | Prisma.QuestionGroup$passageArgs<ExtArgs>
+  listeningSection?: boolean | Prisma.QuestionGroup$listeningSectionArgs<ExtArgs>
 }, ExtArgs["result"]["questionGroup"]>
 
 export type QuestionGroupSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   passageId?: boolean
+  listeningSectionId?: boolean
   type?: boolean
   instructions?: boolean
   questionData?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  passage?: boolean | Prisma.PassageDefaultArgs<ExtArgs>
+  passage?: boolean | Prisma.QuestionGroup$passageArgs<ExtArgs>
+  listeningSection?: boolean | Prisma.QuestionGroup$listeningSectionArgs<ExtArgs>
 }, ExtArgs["result"]["questionGroup"]>
 
 export type QuestionGroupSelectScalar = {
   id?: boolean
   passageId?: boolean
+  listeningSectionId?: boolean
   type?: boolean
   instructions?: boolean
   questionData?: boolean
@@ -738,28 +922,33 @@ export type QuestionGroupSelectScalar = {
   updatedAt?: boolean
 }
 
-export type QuestionGroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "passageId" | "type" | "instructions" | "questionData" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["questionGroup"]>
+export type QuestionGroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "passageId" | "listeningSectionId" | "type" | "instructions" | "questionData" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["questionGroup"]>
 export type QuestionGroupInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  passage?: boolean | Prisma.PassageDefaultArgs<ExtArgs>
+  passage?: boolean | Prisma.QuestionGroup$passageArgs<ExtArgs>
+  listeningSection?: boolean | Prisma.QuestionGroup$listeningSectionArgs<ExtArgs>
   questions?: boolean | Prisma.QuestionGroup$questionsArgs<ExtArgs>
   _count?: boolean | Prisma.QuestionGroupCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type QuestionGroupIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  passage?: boolean | Prisma.PassageDefaultArgs<ExtArgs>
+  passage?: boolean | Prisma.QuestionGroup$passageArgs<ExtArgs>
+  listeningSection?: boolean | Prisma.QuestionGroup$listeningSectionArgs<ExtArgs>
 }
 export type QuestionGroupIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  passage?: boolean | Prisma.PassageDefaultArgs<ExtArgs>
+  passage?: boolean | Prisma.QuestionGroup$passageArgs<ExtArgs>
+  listeningSection?: boolean | Prisma.QuestionGroup$listeningSectionArgs<ExtArgs>
 }
 
 export type $QuestionGroupPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "QuestionGroup"
   objects: {
-    passage: Prisma.$PassagePayload<ExtArgs>
+    passage: Prisma.$PassagePayload<ExtArgs> | null
+    listeningSection: Prisma.$ListeningSectionPayload<ExtArgs> | null
     questions: Prisma.$QuestionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
-    passageId: number
+    passageId: number | null
+    listeningSectionId: number | null
     type: string
     instructions: string
     questionData: runtime.JsonValue | null
@@ -1160,7 +1349,8 @@ readonly fields: QuestionGroupFieldRefs;
  */
 export interface Prisma__QuestionGroupClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  passage<T extends Prisma.PassageDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PassageDefaultArgs<ExtArgs>>): Prisma.Prisma__PassageClient<runtime.Types.Result.GetResult<Prisma.$PassagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  passage<T extends Prisma.QuestionGroup$passageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuestionGroup$passageArgs<ExtArgs>>): Prisma.Prisma__PassageClient<runtime.Types.Result.GetResult<Prisma.$PassagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  listeningSection<T extends Prisma.QuestionGroup$listeningSectionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuestionGroup$listeningSectionArgs<ExtArgs>>): Prisma.Prisma__ListeningSectionClient<runtime.Types.Result.GetResult<Prisma.$ListeningSectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   questions<T extends Prisma.QuestionGroup$questionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QuestionGroup$questionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1193,6 +1383,7 @@ export interface Prisma__QuestionGroupClient<T, Null = never, ExtArgs extends ru
 export interface QuestionGroupFieldRefs {
   readonly id: Prisma.FieldRef<"QuestionGroup", 'Int'>
   readonly passageId: Prisma.FieldRef<"QuestionGroup", 'Int'>
+  readonly listeningSectionId: Prisma.FieldRef<"QuestionGroup", 'Int'>
   readonly type: Prisma.FieldRef<"QuestionGroup", 'String'>
   readonly instructions: Prisma.FieldRef<"QuestionGroup", 'String'>
   readonly questionData: Prisma.FieldRef<"QuestionGroup", 'Json'>
@@ -1597,6 +1788,44 @@ export type QuestionGroupDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many QuestionGroups to delete.
    */
   limit?: number
+}
+
+/**
+ * QuestionGroup.passage
+ */
+export type QuestionGroup$passageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Passage
+   */
+  select?: Prisma.PassageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Passage
+   */
+  omit?: Prisma.PassageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PassageInclude<ExtArgs> | null
+  where?: Prisma.PassageWhereInput
+}
+
+/**
+ * QuestionGroup.listeningSection
+ */
+export type QuestionGroup$listeningSectionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ListeningSection
+   */
+  select?: Prisma.ListeningSectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ListeningSection
+   */
+  omit?: Prisma.ListeningSectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListeningSectionInclude<ExtArgs> | null
+  where?: Prisma.ListeningSectionWhereInput
 }
 
 /**

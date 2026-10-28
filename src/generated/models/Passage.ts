@@ -437,9 +437,9 @@ export type PassageSumOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
 }
 
-export type PassageScalarRelationFilter = {
-  is?: Prisma.PassageWhereInput
-  isNot?: Prisma.PassageWhereInput
+export type PassageNullableScalarRelationFilter = {
+  is?: Prisma.PassageWhereInput | null
+  isNot?: Prisma.PassageWhereInput | null
 }
 
 export type PassageCreateNestedManyWithoutTestInput = {
@@ -490,10 +490,12 @@ export type PassageCreateNestedOneWithoutQuestionGroupsInput = {
   connect?: Prisma.PassageWhereUniqueInput
 }
 
-export type PassageUpdateOneRequiredWithoutQuestionGroupsNestedInput = {
+export type PassageUpdateOneWithoutQuestionGroupsNestedInput = {
   create?: Prisma.XOR<Prisma.PassageCreateWithoutQuestionGroupsInput, Prisma.PassageUncheckedCreateWithoutQuestionGroupsInput>
   connectOrCreate?: Prisma.PassageCreateOrConnectWithoutQuestionGroupsInput
   upsert?: Prisma.PassageUpsertWithoutQuestionGroupsInput
+  disconnect?: Prisma.PassageWhereInput | boolean
+  delete?: Prisma.PassageWhereInput | boolean
   connect?: Prisma.PassageWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PassageUpdateToOneWithWhereWithoutQuestionGroupsInput, Prisma.PassageUpdateWithoutQuestionGroupsInput>, Prisma.PassageUncheckedUpdateWithoutQuestionGroupsInput>
 }

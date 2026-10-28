@@ -57,6 +57,7 @@ export const ModelName = {
   Book: 'Book',
   Test: 'Test',
   Passage: 'Passage',
+  ListeningSection: 'ListeningSection',
   QuestionGroup: 'QuestionGroup',
   Question: 'Question',
   Option: 'Option'
@@ -138,7 +139,8 @@ export const TestScalarFieldEnum = {
   name: 'name',
   description: 'description',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  module: 'module'
 } as const
 
 export type TestScalarFieldEnum = (typeof TestScalarFieldEnum)[keyof typeof TestScalarFieldEnum]
@@ -158,9 +160,24 @@ export const PassageScalarFieldEnum = {
 export type PassageScalarFieldEnum = (typeof PassageScalarFieldEnum)[keyof typeof PassageScalarFieldEnum]
 
 
+export const ListeningSectionScalarFieldEnum = {
+  id: 'id',
+  testId: 'testId',
+  title: 'title',
+  audioUrl: 'audioUrl',
+  audioDurationSeconds: 'audioDurationSeconds',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ListeningSectionScalarFieldEnum = (typeof ListeningSectionScalarFieldEnum)[keyof typeof ListeningSectionScalarFieldEnum]
+
+
 export const QuestionGroupScalarFieldEnum = {
   id: 'id',
   passageId: 'passageId',
+  listeningSectionId: 'listeningSectionId',
   type: 'type',
   instructions: 'instructions',
   questionData: 'questionData',

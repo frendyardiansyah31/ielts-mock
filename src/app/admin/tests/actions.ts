@@ -15,6 +15,8 @@ export async function createTest(
   const bookId = Number(formData.get("bookId"));
   const name = formData.get("name")?.toString().trim();
   const description = formData.get("description")?.toString().trim();
+  const testModule =
+    formData.get("module")?.toString() === "listening" ? "listening" : "reading";
 
   if (!bookId) {
     return {
@@ -35,6 +37,7 @@ export async function createTest(
       data: {
         bookId,
         name,
+        module: testModule,
         description: description || null,
       },
     });
