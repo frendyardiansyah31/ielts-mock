@@ -3,14 +3,17 @@ import assert from "node:assert/strict";
 import {
   gradeListeningAnswers,
   normalizeTypedAnswer,
+  questionMarks,
   readAcceptedAnswers,
 } from "./grading";
 import { calculateListeningBandScore } from "./scoring";
 import {
   ListeningSectionInputSchema,
+  letterCountWord,
   readFormGroupData,
   validateListeningFormGroup,
   validateListeningMcGroup,
+  validateListeningMsGroup,
 } from "./schemas";
 
 let passed = 0;
@@ -387,6 +390,179 @@ test("readFormGroupData falls back for missing data", () => {
   });
   assert.equal(readFormGroupData(null).formTitle, "");
   assert.match(readFormGroupData([]).wordLimit, /TWO WORDS/);
+});
+
+// ---- Multiple select ----
+
+const msOptions = (correct: string[], labels = ["A", "B", "C", "D", "E"]) =>
+  labels.map((label) => ({ label, isCorrect: correct.includes(label) }));
+
+const msQuestions = [
+  { id: 20, multiple: true, options: msOptions(["A", "C"]) }, // choose TWO
+  { id: 21, multiple: true, options: msOptions(["B", "D", "E"]) }, // choose THREE
+];
+
+test("multiple select is worth one mark per correct letter", () => {
+  assert.equal(questionMarks(msQuestions[0]), 2);
+  assert.equal(questionMarks(msQuestions[1]), 3);
+  assert.equal(questionMarks({ options: msOptions(["A"]) }), 1);
+  assert.equal(gradeListeningAnswers(msQuestions, []).totalQuestions, 5);
+});
+
+test("choose TWO: both correct earns 2 marks, in any order", () => {
+  for (const answer of ["A,C", "C,A"]) {
+    const result = gradeListeningAnswers(msQuestions, [{ questionId: 20, answer }]);
+    assert.equal(result.correctCount, 2, answer);
+    assert.equal(result.graded[0].isCorrect, true);
+    assert.equal(result.graded[0].marks, 2);
+    assert.equal(result.graded[0].answer, "A,C");
+  }
+});
+
+test("choose TWO: one correct and one wrong earns 1 mark", () => {
+  const result = gradeListeningAnswers(msQuestions, [{ questionId: 20, answer: "A,B" }]);
+  assert.equal(result.correctCount, 1);
+  assert.equal(result.graded[0].isCorrect, false);
+  assert.equal(result.graded[0].marks, 1);
+});
+
+test("choose TWO: both wrong earns 0, one letter only is allowed", () => {
+  assert.equal(
+    gradeListeningAnswers(msQuestions, [{ questionId: 20, answer: "B,D" }]).correctCount,
+    0,
+  );
+  assert.equal(
+    gradeListeningAnswers(msQuestions, [{ questionId: 20, answer: "C" }]).correctCount,
+    1,
+  );
+});
+
+test("choose THREE: 3, 2 and 1 correct letters earn 3, 2 and 1 marks", () => {
+  const marks = (answer: string) =>
+    gradeListeningAnswers(msQuestions, [{ questionId: 21, answer }]).correctCount;
+  assert.equal(marks("E,B,D"), 3);
+  assert.equal(marks("B,D,A"), 2);
+  assert.equal(marks("B,A,C"), 1);
+});
+
+test("multiple select: too many, repeated or unknown letters are rejected", () => {
+  assert.throws(
+    () => gradeListeningAnswers(msQuestions, [{ questionId: 20, answer: "A,B,C" }]),
+    /Too many/,
+  );
+  assert.throws(
+    () => gradeListeningAnswers(msQuestions, [{ questionId: 21, answer: "B,B,D,E" }]),
+    /Duplicate/,
+  );
+  assert.throws(
+    () => gradeListeningAnswers(msQuestions, [{ questionId: 20, answer: "A,Z" }]),
+    /Invalid option/,
+  );
+  assert.throws(
+    () => gradeListeningAnswers(msQuestions, [{ questionId: 20, answer: "A," }]),
+    /Invalid option/,
+  );
+});
+
+test("multiple select: blank answer is unanswered and marks still count in the total", () => {
+  const result = gradeListeningAnswers(msQuestions, [{ questionId: 20, answer: "" }]);
+  assert.equal(result.graded.length, 0);
+  assert.equal(result.correctCount, 0);
+  assert.equal(result.totalQuestions, 5);
+});
+
+test("multiple select mixes with choice and typed questions in one total", () => {
+  const result = gradeListeningAnswers(
+    [...questions, ...typedQuestions, ...msQuestions],
+    [
+      { questionId: 1, answer: "B" },
+      { questionId: 10, answer: "john smith" },
+      { questionId: 20, answer: "A,C" },
+      { questionId: 21, answer: "B,A" },
+    ],
+  );
+  assert.equal(result.correctCount, 1 + 1 + 2 + 1);
+  assert.equal(result.totalQuestions, 2 + 3 + 5);
+});
+
+const validMs = {
+  instructions: "Choose TWO letters, A-E.",
+  sortOrder: 1,
+  questions: [
+    {
+      questionText: "Which TWO claims does the speaker make?",
+      options: ["A", "B", "C", "D", "E"].map((label) => ({ label, text: `Option ${label}` })),
+      correctAnswers: ["A", "C"],
+    },
+  ],
+};
+
+test("valid multiple select passes, with two or three correct answers", () => {
+  assert.equal(validateListeningMsGroup(validMs).error, null);
+  const three = {
+    ...validMs,
+    questions: [{ ...validMs.questions[0], correctAnswers: ["A", "C", "E"] }],
+  };
+  assert.equal(validateListeningMsGroup(three).error, null);
+});
+
+test("multiple select: fewer than two correct answers is rejected", () => {
+  for (const correctAnswers of [[], ["A"]]) {
+    const group = { ...validMs, questions: [{ ...validMs.questions[0], correctAnswers }] };
+    assert.match(validateListeningMsGroup(group).error ?? "", /^Question 1 needs at least 2 correct/);
+  }
+});
+
+test("multiple select: every option correct is rejected", () => {
+  const group = {
+    ...validMs,
+    questions: [{ ...validMs.questions[0], correctAnswers: ["A", "B", "C", "D", "E"] }],
+  };
+  assert.match(validateListeningMsGroup(group).error ?? "", /at least one incorrect option/);
+});
+
+test("multiple select: unknown or repeated correct answer is rejected", () => {
+  const unknown = {
+    ...validMs,
+    questions: [{ ...validMs.questions[0], correctAnswers: ["A", "Z"] }],
+  };
+  assert.match(validateListeningMsGroup(unknown).error ?? "", /not in its options/);
+  const repeated = {
+    ...validMs,
+    questions: [{ ...validMs.questions[0], correctAnswers: ["A", "A"] }],
+  };
+  assert.match(validateListeningMsGroup(repeated).error ?? "", /repeated correct answer/);
+});
+
+test("multiple select: option count limits and duplicate labels are rejected", () => {
+  const two = {
+    ...validMs,
+    questions: [
+      {
+        ...validMs.questions[0],
+        options: validMs.questions[0].options.slice(0, 2),
+        correctAnswers: ["A", "B"],
+      },
+    ],
+  };
+  assert.ok(validateListeningMsGroup(two).error);
+
+  const duplicate = {
+    ...validMs,
+    questions: [
+      {
+        ...validMs.questions[0],
+        options: ["A", "A", "C", "D"].map((label) => ({ label, text: "x" })),
+      },
+    ],
+  };
+  assert.match(validateListeningMsGroup(duplicate).error ?? "", /duplicate option labels/);
+});
+
+test("letterCountWord names small counts", () => {
+  assert.equal(letterCountWord(2), "TWO");
+  assert.equal(letterCountWord(3), "THREE");
+  assert.equal(letterCountWord(9), "9");
 });
 
 console.log(`\n${passed} passed`);

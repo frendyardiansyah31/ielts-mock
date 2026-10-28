@@ -48,6 +48,11 @@ export default function ListeningResultView({ result }: ListeningResultViewProps
               );
               const correct = question.options.find((option) => option.isCorrect);
               const [mainAnswer, ...otherAnswers] = question.acceptedAnswers;
+              const pickedLabels = question.answer ? question.answer.split(",") : [];
+              const range =
+                question.numberEnd > question.number
+                  ? `${question.number}–${question.numberEnd}`
+                  : String(question.number);
 
               return (
                 <div
@@ -60,12 +65,19 @@ export default function ListeningResultView({ result }: ListeningResultViewProps
                 >
                   <p className="text-xs text-gray-500">{question.sectionTitle}</p>
                   <p className="mt-1 text-sm font-medium text-gray-900">
-                    {question.number}. {question.text}
+                    {range}. {question.text}
                   </p>
 
                   <p className="mt-3 text-sm text-gray-700">
                     <span className="font-medium">Your answer:</span>{" "}
-                    {isTyped
+                    {question.multiple
+                      ? pickedLabels.length > 0
+                        ? question.options
+                            .filter((option) => pickedLabels.includes(option.label))
+                            .map((option) => `${option.label}. ${option.text}`)
+                            .join("; ")
+                        : "Not answered"
+                      : isTyped
                       ? question.answer || "Not answered"
                       : selected
                         ? `${selected.label}. ${selected.text}`
@@ -74,12 +86,24 @@ export default function ListeningResultView({ result }: ListeningResultViewProps
 
                   <p className="mt-1 text-sm text-gray-700">
                     <span className="font-medium">Correct answer:</span>{" "}
-                    {isTyped
+                    {question.multiple
+                      ? question.options
+                          .filter((option) => option.isCorrect)
+                          .map((option) => `${option.label}. ${option.text}`)
+                          .join("; ")
+                      : isTyped
                       ? mainAnswer
                       : correct
                         ? `${correct.label}. ${correct.text}`
                         : "-"}
                   </p>
+
+                  {question.multiple && (
+                    <p className="mt-1 text-sm text-gray-700">
+                      <span className="font-medium">Marks:</span>{" "}
+                      {question.marks} of {question.maxMarks}
+                    </p>
+                  )}
 
                   {otherAnswers.length > 0 && (
                     <p className="mt-1 text-sm text-gray-700">

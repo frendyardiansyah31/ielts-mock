@@ -3,6 +3,8 @@ import { MAX_TYPED_ANSWER_LENGTH, normalizeTypedAnswer } from "./grading";
 
 export const LISTENING_MC_TYPE = "multiple_choice";
 export const LISTENING_FORM_TYPE = "listening_form_completion";
+// Multiple choice with several correct letters ("Choose TWO letters").
+export const LISTENING_MS_TYPE = "multiple_select";
 
 export const MIN_MC_OPTIONS = 2;
 export const MAX_MC_OPTIONS = 5;
@@ -80,29 +82,29 @@ export const ListeningMcGroupInputSchema = z.object({
 export type ListeningMcQuestionInput = z.infer<typeof ListeningMcQuestionSchema>;
 export type ListeningMcGroupInput = z.infer<typeof ListeningMcGroupInputSchema>;
 
+// First problem as a readable message. Problems inside a list item are
+// prefixed with the item, for example "Question 2 needs a correct answer."
+function describeIssue(error: z.ZodError, listKey: string, noun: string) {
+  const issue = error.issues[0];
+  const index =
+    issue.path[0] === listKey && typeof issue.path[1] === "number"
+      ? issue.path[1]
+      : null;
+
+  return index === null
+    ? issue.message
+    : `${noun} ${index + 1} ${issue.message.replace(/\.$/, "")}.`;
+}
+
 // Returns a readable message for the first problem, or null when the input is valid.
 export function validateListeningMcGroup(
   value: unknown,
 ): { data: ListeningMcGroupInput; error: null } | { data: null; error: string } {
   const result = ListeningMcGroupInputSchema.safeParse(value);
 
-  if (result.success) {
-    return { data: result.data, error: null };
-  }
-
-  const issue = result.error.issues[0];
-  const questionIndex =
-    issue.path[0] === "questions" && typeof issue.path[1] === "number"
-      ? issue.path[1]
-      : null;
-
-  return {
-    data: null,
-    error:
-      questionIndex === null
-        ? issue.message
-        : `Question ${questionIndex + 1} ${issue.message.replace(/\.$/, "")}.`,
-  };
+  return result.success
+    ? { data: result.data, error: null }
+    : { data: null, error: describeIssue(result.error, "questions", "Question") };
 }
 
 export const MAX_FORM_FIELDS = 40;
@@ -165,23 +167,9 @@ export function validateListeningFormGroup(
 ): { data: ListeningFormGroupInput; error: null } | { data: null; error: string } {
   const result = ListeningFormGroupInputSchema.safeParse(value);
 
-  if (result.success) {
-    return { data: result.data, error: null };
-  }
-
-  const issue = result.error.issues[0];
-  const fieldIndex =
-    issue.path[0] === "fields" && typeof issue.path[1] === "number"
-      ? issue.path[1]
-      : null;
-
-  return {
-    data: null,
-    error:
-      fieldIndex === null
-        ? issue.message
-        : `Field ${fieldIndex + 1} ${issue.message.replace(/\.$/, "")}.`,
-  };
+  return result.success
+    ? { data: result.data, error: null }
+    : { data: null, error: describeIssue(result.error, "fields", "Field") };
 }
 
 // Reads QuestionGroup.questionData of a form group defensively.
@@ -203,4 +191,84 @@ export function readFormGroupData(questionData: unknown): {
         ? data.wordLimit
         : DEFAULT_FORM_WORD_LIMIT,
   };
+}
+
+export const MIN_MS_OPTIONS = 3;
+export const MAX_MS_OPTIONS = 7;
+export const MIN_MS_CORRECT = 2;
+
+// The number of letters a candidate must choose is the number of correct
+// options, so there is no separate "max selections" value to get out of sync.
+export const ListeningMsQuestionSchema = z
+  .object({
+    questionText: z.string().trim().min(1, "Question text is required."),
+    explanation: z.string().trim().optional(),
+    options: z
+      .array(OptionSchema)
+      .min(MIN_MS_OPTIONS, `needs at least ${MIN_MS_OPTIONS} options`)
+      .max(MAX_MS_OPTIONS, `can have at most ${MAX_MS_OPTIONS} options`),
+    correctAnswers: z.array(z.string().trim()),
+  })
+  .superRefine((question, ctx) => {
+    const labels = question.options.map((option) => option.label);
+
+    if (new Set(labels).size !== labels.length) {
+      ctx.addIssue({ code: "custom", message: "has duplicate option labels" });
+    }
+
+    if (new Set(question.correctAnswers).size !== question.correctAnswers.length) {
+      ctx.addIssue({ code: "custom", message: "has a repeated correct answer" });
+    }
+
+    if (question.correctAnswers.some((answer) => !labels.includes(answer))) {
+      ctx.addIssue({
+        code: "custom",
+        message: "has a correct answer that is not in its options",
+      });
+    }
+
+    if (question.correctAnswers.length < MIN_MS_CORRECT) {
+      ctx.addIssue({
+        code: "custom",
+        message: `needs at least ${MIN_MS_CORRECT} correct answers`,
+      });
+    }
+
+    if (question.correctAnswers.length >= question.options.length) {
+      ctx.addIssue({
+        code: "custom",
+        message: "needs at least one incorrect option",
+      });
+    }
+  });
+
+export const ListeningMsGroupInputSchema = z.object({
+  instructions: z.string().trim().min(1, "Instructions are required."),
+  sortOrder: z
+    .number()
+    .int("Group order must be a whole number.")
+    .min(1, "Group order must be at least 1."),
+  questions: z
+    .array(ListeningMsQuestionSchema)
+    .min(1, "At least one question is required."),
+});
+
+export type ListeningMsQuestionInput = z.infer<typeof ListeningMsQuestionSchema>;
+export type ListeningMsGroupInput = z.infer<typeof ListeningMsGroupInputSchema>;
+
+export function validateListeningMsGroup(
+  value: unknown,
+): { data: ListeningMsGroupInput; error: null } | { data: null; error: string } {
+  const result = ListeningMsGroupInputSchema.safeParse(value);
+
+  return result.success
+    ? { data: result.data, error: null }
+    : { data: null, error: describeIssue(result.error, "questions", "Question") };
+}
+
+const LETTER_COUNT_WORDS = ["", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN"];
+
+// "TWO" for 2, used in "Choose TWO letters". Falls back to the digit.
+export function letterCountWord(count: number) {
+  return LETTER_COUNT_WORDS[count] || String(count);
 }

@@ -3,13 +3,16 @@ import { prisma } from "@/lib/prisma";
 import {
   updateListeningFormGroup,
   updateListeningMcGroup,
+  updateListeningMsGroup,
 } from "@/features/listening/admin-actions";
 import ListeningFormGroupForm from "@/features/listening/components/ListeningFormGroupForm";
 import ListeningGroupForm from "@/features/listening/components/ListeningGroupForm";
+import ListeningMsGroupForm from "@/features/listening/components/ListeningMsGroupForm";
 import { readAcceptedAnswers } from "@/features/listening/grading";
 import {
   LISTENING_FORM_TYPE,
   LISTENING_MC_TYPE,
+  LISTENING_MS_TYPE,
   readFormGroupData,
 } from "@/features/listening/schemas";
 
@@ -43,12 +46,15 @@ export default async function EditListeningGroupPage({
     !group ||
     !group.listeningSection ||
     group.listeningSectionId !== sectionId ||
-    (group.type !== LISTENING_MC_TYPE && group.type !== LISTENING_FORM_TYPE)
+    (group.type !== LISTENING_MC_TYPE &&
+      group.type !== LISTENING_MS_TYPE &&
+      group.type !== LISTENING_FORM_TYPE)
   ) {
     notFound();
   }
 
   const isForm = group.type === LISTENING_FORM_TYPE;
+  const isMultipleSelect = group.type === LISTENING_MS_TYPE;
   const formData = readFormGroupData(group.questionData);
 
   const initialQuestions = group.questions.map((question) => ({
@@ -104,6 +110,25 @@ export default async function EditListeningGroupPage({
                 explanation: question.explanation ?? "",
               };
             })}
+            submitLabel="Save changes"
+          />
+        ) : isMultipleSelect ? (
+          <ListeningMsGroupForm
+            action={updateListeningMsGroup.bind(null, group.id)}
+            initialInstructions={group.instructions}
+            initialSortOrder={group.sortOrder}
+            initialQuestions={group.questions.map((question) => ({
+              key: String(question.id),
+              questionText: question.questionText,
+              explanation: question.explanation ?? "",
+              options: question.options.map((option) => ({
+                label: option.label,
+                text: option.optionText,
+              })),
+              correctAnswers: question.options
+                .filter((option) => option.isCorrect)
+                .map((option) => option.label),
+            }))}
             submitLabel="Save changes"
           />
         ) : (

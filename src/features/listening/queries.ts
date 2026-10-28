@@ -1,13 +1,22 @@
 import { prisma } from "@/lib/prisma";
 import { LISTENING_MODULE } from "@/lib/examModules";
-import { readAcceptedAnswers } from "./grading";
-import { LISTENING_FORM_TYPE, readFormGroupData } from "./schemas";
+import { questionMarks, readAcceptedAnswers } from "./grading";
+import {
+  LISTENING_FORM_TYPE,
+  LISTENING_MS_TYPE,
+  readFormGroupData,
+} from "./schemas";
 
 // What the candidate's browser receives. Options carry label and text only:
 // no isCorrect, no questionData, no explanation.
 export type ListeningExamQuestion = {
   id: number;
   number: number;
+  // Last question number it covers. A "choose TWO" question covers two numbers.
+  numberEnd: number;
+  // Letters to choose for multiple select, otherwise null. Which letters are
+  // correct is never sent.
+  selectCount: number | null;
   text: string;
   options: { label: string; text: string }[];
 };
@@ -17,6 +26,7 @@ export type ListeningExamGroup = {
   instructions: string;
   // Set for form completion groups; each question's text is the field label.
   form: { title: string; wordLimit: string } | null;
+  multiple: boolean;
   questions: ListeningExamQuestion[];
 };
 
@@ -73,7 +83,8 @@ export async function getListeningExam(
                       questionText: true,
                       options: {
                         orderBy: { sortOrder: "asc" },
-                        select: { label: true, optionText: true },
+                        // isCorrect is read only to count the correct letters.
+                        select: { label: true, optionText: true, isCorrect: true },
                       },
                     },
                   },
@@ -95,7 +106,7 @@ export async function getListeningExam(
     return null;
   }
 
-  let number = 0;
+  let nextNumber = 1;
 
   return {
     attemptId: attempt.id,
@@ -111,19 +122,31 @@ export async function getListeningExam(
             ? readFormGroupData(group.questionData)
             : null;
 
+        const multiple = group.type === LISTENING_MS_TYPE;
+
         return {
           id: group.id,
           instructions: group.instructions,
           form: form && { title: form.formTitle, wordLimit: form.wordLimit },
-          questions: group.questions.map((question) => ({
-            id: question.id,
-            number: ++number,
-            text: question.questionText,
-            options: question.options.map((option) => ({
-              label: option.label,
-              text: option.optionText,
-            })),
-          })),
+          multiple,
+          questions: group.questions.map((question) => {
+            const marks = questionMarks({ options: question.options, multiple });
+            const number = nextNumber;
+
+            nextNumber += marks;
+
+            return {
+              id: question.id,
+              number,
+              numberEnd: number + marks - 1,
+              selectCount: multiple ? marks : null,
+              text: question.questionText,
+              options: question.options.map((option) => ({
+                label: option.label,
+                text: option.optionText,
+              })),
+            };
+          }),
         };
       }),
     })),
@@ -133,6 +156,11 @@ export async function getListeningExam(
 export type ListeningReviewQuestion = {
   id: number;
   number: number;
+  numberEnd: number;
+  // Multiple select: marks earned out of marks available. Otherwise 1 or 0 of 1.
+  marks: number;
+  maxMarks: number;
+  multiple: boolean;
   text: string;
   sectionTitle: string;
   options: { label: string; text: string; isCorrect: boolean }[];
@@ -197,17 +225,34 @@ export async function getListeningResult(
     attempt.answers.map((answer) => [answer.questionId, answer]),
   );
 
-  let number = 0;
+  let nextNumber = 1;
   const questions: ListeningReviewQuestion[] = [];
 
   for (const section of attempt.test.listeningSections) {
     for (const group of section.questionGroups) {
       for (const question of group.questions) {
         const saved = answerByQuestionId.get(question.id);
+        const multiple = group.type === LISTENING_MS_TYPE;
+        const maxMarks = questionMarks({ options: question.options, multiple });
+        const number = nextNumber;
+        const answer = typeof saved?.answer === "string" ? saved.answer : null;
+        const picked = multiple && answer ? answer.split(",") : [];
+
+        nextNumber += maxMarks;
 
         questions.push({
           id: question.id,
-          number: ++number,
+          number,
+          numberEnd: number + maxMarks - 1,
+          multiple,
+          maxMarks,
+          marks: multiple
+            ? question.options.filter(
+                (option) => option.isCorrect && picked.includes(option.label),
+              ).length
+            : saved?.isCorrect === true
+              ? 1
+              : 0,
           text: question.questionText,
           sectionTitle: section.title,
           options: question.options.map((option) => ({
@@ -219,7 +264,7 @@ export async function getListeningResult(
             group.type === LISTENING_FORM_TYPE
               ? readAcceptedAnswers(question.questionData)
               : [],
-          answer: typeof saved?.answer === "string" ? saved.answer : null,
+          answer,
           isCorrect: saved?.isCorrect === true,
           explanation: question.explanation,
         });

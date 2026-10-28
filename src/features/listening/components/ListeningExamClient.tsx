@@ -5,6 +5,7 @@ import ExamTimer from "@/components/exam/ExamTimer";
 import { submitListeningAttempt } from "../attempt-actions";
 import type { ListeningExam } from "../queries";
 import ListeningFormExamGroup from "./ListeningFormExamGroup";
+import ListeningMsExamGroup from "./ListeningMsExamGroup";
 
 type ListeningExamClientProps = {
   exam: ListeningExam;
@@ -133,7 +134,7 @@ export default function ListeningExamClient({ exam }: ListeningExamClientProps) 
 
         {section.groups.map((group) => {
           const first = group.questions[0]?.number;
-          const last = group.questions[group.questions.length - 1]?.number;
+          const last = group.questions[group.questions.length - 1]?.numberEnd;
 
           return (
             <section
@@ -150,6 +151,13 @@ export default function ListeningExamClient({ exam }: ListeningExamClientProps) 
 
               {group.form ? (
                 <ListeningFormExamGroup
+                  group={group}
+                  answers={answers}
+                  onChange={typeAnswer}
+                  registerRow={registerRow}
+                />
+              ) : group.multiple ? (
+                <ListeningMsExamGroup
                   group={group}
                   answers={answers}
                   onChange={typeAnswer}
@@ -250,13 +258,15 @@ export default function ListeningExamClient({ exam }: ListeningExamClientProps) 
                     block: "center",
                   })
                 }
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded text-sm ${
+                className={`flex h-8 min-w-8 shrink-0 items-center justify-center rounded px-1 text-sm ${
                   answers[question.id]
                     ? "bg-gray-900 text-white"
                     : "border border-gray-300 bg-white text-gray-800"
                 }`}
               >
-                {question.number}
+                {question.numberEnd > question.number
+                  ? `${question.number}–${question.numberEnd}`
+                  : question.number}
               </button>
             ))}
           </nav>

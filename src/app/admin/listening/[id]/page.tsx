@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import {
   createListeningFormGroup,
   createListeningMcGroup,
+  createListeningMsGroup,
   deleteListeningGroup,
   deleteListeningSection,
   updateListeningSection,
@@ -10,6 +11,7 @@ import {
 import ListeningDeleteButton from "@/features/listening/components/ListeningDeleteButton";
 import ListeningFormGroupForm from "@/features/listening/components/ListeningFormGroupForm";
 import ListeningGroupForm from "@/features/listening/components/ListeningGroupForm";
+import ListeningMsGroupForm from "@/features/listening/components/ListeningMsGroupForm";
 import { readAcceptedAnswers } from "@/features/listening/grading";
 import { DEFAULT_FORM_WORD_LIMIT } from "@/features/listening/schemas";
 import ListeningSectionForm from "@/features/listening/components/ListeningSectionForm";
@@ -104,7 +106,7 @@ export default async function ListeningSectionPage({
             Question Groups
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Multiple choice (one correct answer) and form completion.
+            Multiple choice, multiple select and form completion.
           </p>
         </div>
 
@@ -184,6 +186,18 @@ export default async function ListeningSectionPage({
         <ListeningGroupForm
           key={nextGroupOrder}
           action={createListeningMcGroup.bind(null, section.id)}
+          initialSortOrder={nextGroupOrder}
+          submitLabel="Create group"
+        />
+      </section>
+
+      <section className="mt-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h2 className="mb-4 text-base font-semibold text-gray-900">
+          Add multiple select group
+        </h2>
+        <ListeningMsGroupForm
+          key={nextGroupOrder}
+          action={createListeningMsGroup.bind(null, section.id)}
           initialSortOrder={nextGroupOrder}
           submitLabel="Create group"
         />

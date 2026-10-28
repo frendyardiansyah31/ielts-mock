@@ -6,9 +6,11 @@ import { LISTENING_MODULE } from "@/lib/examModules";
 import {
   LISTENING_FORM_TYPE,
   LISTENING_MC_TYPE,
+  LISTENING_MS_TYPE,
   ListeningSectionInputSchema,
   validateListeningFormGroup,
   validateListeningMcGroup,
+  validateListeningMsGroup,
 } from "./schemas";
 
 export type ListeningActionState = {
@@ -89,6 +91,50 @@ function toQuestionCreate(
   };
 }
 
+function parseMsGroupForm(formData: FormData) {
+  const questionsRaw = formData.get("questions")?.toString();
+  let questions: unknown;
+
+  try {
+    questions = questionsRaw ? JSON.parse(questionsRaw) : [];
+  } catch {
+    throw new ListeningAdminError("Invalid questions data.");
+  }
+
+  const result = validateListeningMsGroup({
+    instructions: formData.get("instructions")?.toString() ?? "",
+    sortOrder: Number(formData.get("sortOrder")),
+    questions,
+  });
+
+  if (result.data === null) {
+    throw new ListeningAdminError(result.error);
+  }
+
+  return result.data;
+}
+
+function toMsQuestionCreate(
+  question: ReturnType<typeof parseMsGroupForm>["questions"][number],
+  index: number,
+) {
+  return {
+    questionText: question.questionText,
+    explanation: question.explanation || null,
+    sortOrder: index + 1,
+    // Same storage as multiple choice: the key is Option.isCorrect, and
+    // several options are marked correct.
+    options: {
+      create: question.options.map((option, optionIndex) => ({
+        label: option.label,
+        optionText: option.text,
+        isCorrect: question.correctAnswers.includes(option.label),
+        sortOrder: optionIndex + 1,
+      })),
+    },
+  };
+}
+
 function parseFormGroupForm(formData: FormData) {
   const fieldsRaw = formData.get("fields")?.toString();
   let fields: unknown;
@@ -132,6 +178,7 @@ function toFormQuestionCreate(
 
 type QuestionCreate =
   | ReturnType<typeof toQuestionCreate>
+  | ReturnType<typeof toMsQuestionCreate>
   | ReturnType<typeof toFormQuestionCreate>;
 
 type GroupWrite = {
@@ -321,6 +368,48 @@ export async function updateListeningMcGroup(
       instructions: input.instructions,
       sortOrder: input.sortOrder,
       questions: input.questions.map(toQuestionCreate),
+    });
+
+    return { success: true, message: "Question group updated successfully." };
+  } catch (error) {
+    return failure(error, "Failed to update question group. Please try again.");
+  }
+}
+
+export async function createListeningMsGroup(
+  sectionId: number,
+  _previousState: ListeningActionState,
+  formData: FormData,
+): Promise<ListeningActionState> {
+  try {
+    const input = parseMsGroupForm(formData);
+
+    await createGroup(sectionId, {
+      type: LISTENING_MS_TYPE,
+      instructions: input.instructions,
+      sortOrder: input.sortOrder,
+      questions: input.questions.map(toMsQuestionCreate),
+    });
+
+    return { success: true, message: "Question group created successfully." };
+  } catch (error) {
+    return failure(error, "Failed to create question group. Please try again.");
+  }
+}
+
+export async function updateListeningMsGroup(
+  groupId: number,
+  _previousState: ListeningActionState,
+  formData: FormData,
+): Promise<ListeningActionState> {
+  try {
+    const input = parseMsGroupForm(formData);
+
+    await updateGroup(groupId, {
+      type: LISTENING_MS_TYPE,
+      instructions: input.instructions,
+      sortOrder: input.sortOrder,
+      questions: input.questions.map(toMsQuestionCreate),
     });
 
     return { success: true, message: "Question group updated successfully." };

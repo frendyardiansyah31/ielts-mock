@@ -17,7 +17,20 @@ export type GradableQuestion = {
   id: number;
   options: { label: string; isCorrect: boolean }[];
   acceptedAnswers?: string[];
+  // Choice question with several correct options ("Choose TWO letters").
+  multiple?: boolean;
 };
+
+// Marks a question is worth: one per correct letter for multiple select,
+// otherwise one.
+export function questionMarks(question: {
+  options: { isCorrect: boolean }[];
+  multiple?: boolean;
+}) {
+  return question.multiple
+    ? question.options.filter((option) => option.isCorrect).length
+    : 1;
+}
 
 // Reads Question.questionData of a form completion field defensively.
 export function readAcceptedAnswers(questionData: unknown): string[] {
@@ -51,9 +64,13 @@ export type SubmittedListeningAnswer = {
 export type GradedAnswer = {
   questionId: number;
   answer: string;
+  // True only when every mark of the question was earned.
   isCorrect: boolean;
+  marks: number;
 };
 
+// correctCount and totalQuestions count marks, so a "choose TWO" question
+// adds 2 to each. The band table needs 40 marks.
 export type ListeningGradeResult = {
   graded: GradedAnswer[];
   correctCount: number;
@@ -103,6 +120,46 @@ export function gradeListeningAnswers(
         questionId: submitted.questionId,
         answer: typed,
         isCorrect: isTypedCorrect,
+        marks: isTypedCorrect ? 1 : 0,
+      });
+      continue;
+    }
+
+    if (question.multiple) {
+      // Letters arrive as "A,C". Blank means unanswered.
+      if (submitted.answer === "") {
+        continue;
+      }
+
+      const picked = submitted.answer.split(",");
+      const correctLabels = question.options
+        .filter((option) => option.isCorrect)
+        .map((option) => option.label);
+
+      if (new Set(picked).size !== picked.length) {
+        throw new Error("Duplicate option selected for this question.");
+      }
+
+      if (
+        !picked.every((label) =>
+          question.options.some((option) => option.label === label),
+        )
+      ) {
+        throw new Error("Invalid option selected for this question.");
+      }
+
+      if (picked.length > correctLabels.length) {
+        throw new Error("Too many options selected for this question.");
+      }
+
+      const marks = picked.filter((label) => correctLabels.includes(label)).length;
+
+      correctCount += marks;
+      graded.push({
+        questionId: submitted.questionId,
+        answer: [...picked].sort().join(","),
+        isCorrect: marks === correctLabels.length,
+        marks,
       });
       continue;
     }
@@ -127,8 +184,16 @@ export function gradeListeningAnswers(
       questionId: submitted.questionId,
       answer: submitted.answer,
       isCorrect,
+      marks: isCorrect ? 1 : 0,
     });
   }
 
-  return { graded, correctCount, totalQuestions: questions.length };
+  return {
+    graded,
+    correctCount,
+    totalQuestions: questions.reduce(
+      (total, question) => total + questionMarks(question),
+      0,
+    ),
+  };
 }
