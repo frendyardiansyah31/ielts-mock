@@ -4,15 +4,19 @@ import {
   updateListeningFormGroup,
   updateListeningMcGroup,
   updateListeningMsGroup,
+  updateListeningNoteGroup,
 } from "@/features/listening/admin-actions";
 import ListeningFormGroupForm from "@/features/listening/components/ListeningFormGroupForm";
 import ListeningGroupForm from "@/features/listening/components/ListeningGroupForm";
 import ListeningMsGroupForm from "@/features/listening/components/ListeningMsGroupForm";
+import ListeningNoteGroupForm from "@/features/listening/components/ListeningNoteGroupForm";
 import { readAcceptedAnswers } from "@/features/listening/grading";
+import { readBlankId, readNoteGroupData } from "@/features/listening/notes";
 import {
   LISTENING_FORM_TYPE,
   LISTENING_MC_TYPE,
   LISTENING_MS_TYPE,
+  LISTENING_NOTE_TYPE,
   readFormGroupData,
 } from "@/features/listening/schemas";
 
@@ -48,6 +52,7 @@ export default async function EditListeningGroupPage({
     group.listeningSectionId !== sectionId ||
     (group.type !== LISTENING_MC_TYPE &&
       group.type !== LISTENING_MS_TYPE &&
+      group.type !== LISTENING_NOTE_TYPE &&
       group.type !== LISTENING_FORM_TYPE)
   ) {
     notFound();
@@ -55,6 +60,8 @@ export default async function EditListeningGroupPage({
 
   const isForm = group.type === LISTENING_FORM_TYPE;
   const isMultipleSelect = group.type === LISTENING_MS_TYPE;
+  const isNote = group.type === LISTENING_NOTE_TYPE;
+  const noteData = readNoteGroupData(group.questionData);
   const formData = readFormGroupData(group.questionData);
 
   const initialQuestions = group.questions.map((question) => ({
@@ -110,6 +117,36 @@ export default async function EditListeningGroupPage({
                 explanation: question.explanation ?? "",
               };
             })}
+            submitLabel="Save changes"
+          />
+        ) : isNote ? (
+          <ListeningNoteGroupForm
+            action={updateListeningNoteGroup.bind(null, group.id)}
+            initialInstructions={group.instructions}
+            initialTitle={noteData.title}
+            initialWordLimit={noteData.wordLimit}
+            initialSortOrder={group.sortOrder}
+            initialSections={noteData.sections.map((section, index) => ({
+              key: String(index),
+              heading: section.heading,
+              bulletsText: section.bullets.join("\n"),
+            }))}
+            initialAnswers={Object.fromEntries(
+              group.questions.map((question) => {
+                const [correctAnswer = "", ...alternatives] = readAcceptedAnswers(
+                  question.questionData,
+                );
+
+                return [
+                  readBlankId(question.questionData),
+                  {
+                    correctAnswer,
+                    alternativeAnswers: alternatives.join("\n"),
+                    explanation: question.explanation ?? "",
+                  },
+                ];
+              }),
+            )}
             submitLabel="Save changes"
           />
         ) : isMultipleSelect ? (

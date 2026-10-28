@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { SubmittedAnswersSchema } from "@/lib/schemas/attempt";
 import { gradeListeningAnswers, readAcceptedAnswers } from "./grading";
-import { LISTENING_FORM_TYPE, LISTENING_MS_TYPE } from "./schemas";
+import { LISTENING_MS_TYPE, isTypedGroupType } from "./schemas";
 import { calculateListeningBandScore } from "./scoring";
 import { LISTENING_MODULE } from "@/lib/examModules";
 
@@ -77,9 +77,9 @@ export async function submitListeningAttempt(
         id: question.id,
         options: question.options,
         multiple: group.type === LISTENING_MS_TYPE,
-        // Form completion is graded from the stored key, never from the client.
+        // Typed answers are graded from the stored key, never from the client.
         acceptedAnswers:
-          group.type === LISTENING_FORM_TYPE
+          isTypedGroupType(group.type)
             ? readAcceptedAnswers(question.questionData)
             : undefined,
       })),

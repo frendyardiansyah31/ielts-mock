@@ -7,10 +7,12 @@ import {
   LISTENING_FORM_TYPE,
   LISTENING_MC_TYPE,
   LISTENING_MS_TYPE,
+  LISTENING_NOTE_TYPE,
   ListeningSectionInputSchema,
   validateListeningFormGroup,
   validateListeningMcGroup,
   validateListeningMsGroup,
+  validateListeningNoteGroup,
 } from "./schemas";
 
 export type ListeningActionState = {
@@ -135,6 +137,50 @@ function toMsQuestionCreate(
   };
 }
 
+function parseNoteGroupForm(formData: FormData) {
+  let sections: unknown;
+  let answers: unknown;
+
+  try {
+    sections = JSON.parse(formData.get("sections")?.toString() || "[]");
+    answers = JSON.parse(formData.get("answers")?.toString() || "[]");
+  } catch {
+    throw new ListeningAdminError("Invalid note data.");
+  }
+
+  const result = validateListeningNoteGroup({
+    instructions: formData.get("instructions")?.toString() ?? "",
+    title: formData.get("title")?.toString() ?? "",
+    wordLimit: formData.get("wordLimit")?.toString() ?? "",
+    sortOrder: Number(formData.get("sortOrder")),
+    sections,
+    answers,
+  });
+
+  if (result.data === null) {
+    throw new ListeningAdminError(result.error);
+  }
+
+  return result.data;
+}
+
+function toNoteQuestionCreate(
+  blank: ReturnType<typeof parseNoteGroupForm>["blanks"][number],
+  index: number,
+) {
+  return {
+    // The bullet the blank sits in, so lists and reviews have context.
+    questionText: blank.line,
+    explanation: blank.explanation || null,
+    sortOrder: index + 1,
+    questionData: {
+      blankId: blank.blankId,
+      correctAnswer: blank.correctAnswer,
+      alternativeAnswers: blank.alternativeAnswers,
+    },
+  };
+}
+
 function parseFormGroupForm(formData: FormData) {
   const fieldsRaw = formData.get("fields")?.toString();
   let fields: unknown;
@@ -179,14 +225,21 @@ function toFormQuestionCreate(
 type QuestionCreate =
   | ReturnType<typeof toQuestionCreate>
   | ReturnType<typeof toMsQuestionCreate>
-  | ReturnType<typeof toFormQuestionCreate>;
+  | ReturnType<typeof toFormQuestionCreate>
+  | ReturnType<typeof toNoteQuestionCreate>;
 
 type GroupWrite = {
   type: string;
   instructions: string;
   sortOrder: number;
   // Group-level data, such as the form title. Omitted for multiple choice.
-  questionData?: { formTitle: string; wordLimit: string };
+  questionData?:
+    | { formTitle: string; wordLimit: string }
+    | {
+        title: string;
+        wordLimit: string;
+        sections: { heading: string; bullets: string[] }[];
+      };
   questions: QuestionCreate[];
 };
 
@@ -415,6 +468,58 @@ export async function updateListeningMsGroup(
     return { success: true, message: "Question group updated successfully." };
   } catch (error) {
     return failure(error, "Failed to update question group. Please try again.");
+  }
+}
+
+export async function createListeningNoteGroup(
+  sectionId: number,
+  _previousState: ListeningActionState,
+  formData: FormData,
+): Promise<ListeningActionState> {
+  try {
+    const input = parseNoteGroupForm(formData);
+
+    await createGroup(sectionId, {
+      type: LISTENING_NOTE_TYPE,
+      instructions: input.instructions,
+      sortOrder: input.sortOrder,
+      questionData: {
+        title: input.title,
+        wordLimit: input.wordLimit,
+        sections: input.sections,
+      },
+      questions: input.blanks.map(toNoteQuestionCreate),
+    });
+
+    return { success: true, message: "Note completion group created successfully." };
+  } catch (error) {
+    return failure(error, "Failed to create note completion group. Please try again.");
+  }
+}
+
+export async function updateListeningNoteGroup(
+  groupId: number,
+  _previousState: ListeningActionState,
+  formData: FormData,
+): Promise<ListeningActionState> {
+  try {
+    const input = parseNoteGroupForm(formData);
+
+    await updateGroup(groupId, {
+      type: LISTENING_NOTE_TYPE,
+      instructions: input.instructions,
+      sortOrder: input.sortOrder,
+      questionData: {
+        title: input.title,
+        wordLimit: input.wordLimit,
+        sections: input.sections,
+      },
+      questions: input.blanks.map(toNoteQuestionCreate),
+    });
+
+    return { success: true, message: "Note completion group updated successfully." };
+  } catch (error) {
+    return failure(error, "Failed to update note completion group. Please try again.");
   }
 }
 

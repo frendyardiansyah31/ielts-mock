@@ -4,8 +4,11 @@ import { questionMarks, readAcceptedAnswers } from "./grading";
 import {
   LISTENING_FORM_TYPE,
   LISTENING_MS_TYPE,
+  LISTENING_NOTE_TYPE,
+  isTypedGroupType,
   readFormGroupData,
 } from "./schemas";
+import { maskBlanks, readNoteGroupData, splitNoteLine } from "./notes";
 
 // What the candidate's browser receives. Options carry label and text only:
 // no isCorrect, no questionData, no explanation.
@@ -21,12 +24,23 @@ export type ListeningExamQuestion = {
   options: { label: string; text: string }[];
 };
 
+// A piece of a note line: plain text, or a blank the candidate fills in.
+export type ListeningNoteExamSegment =
+  | { type: "text"; value: string }
+  | { type: "blank"; questionId: number; number: number };
+
 export type ListeningExamGroup = {
   id: number;
   instructions: string;
   // Set for form completion groups; each question's text is the field label.
   form: { title: string; wordLimit: string } | null;
   multiple: boolean;
+  // Set for note completion groups.
+  note: {
+    title: string;
+    wordLimit: string;
+    sections: { heading: string; lines: ListeningNoteExamSegment[][] }[];
+  } | null;
   questions: ListeningExamQuestion[];
 };
 
@@ -124,29 +138,63 @@ export async function getListeningExam(
 
         const multiple = group.type === LISTENING_MS_TYPE;
 
+        const questions = group.questions.map((question) => {
+          const marks = questionMarks({ options: question.options, multiple });
+          const number = nextNumber;
+
+          nextNumber += marks;
+
+          return {
+            id: question.id,
+            number,
+            numberEnd: number + marks - 1,
+            selectCount: multiple ? marks : null,
+            text:
+              group.type === LISTENING_NOTE_TYPE
+                ? maskBlanks(question.questionText)
+                : question.questionText,
+            options: question.options.map((option) => ({
+              label: option.label,
+              text: option.optionText,
+            })),
+          };
+        });
+
+        // Questions are stored in the order the blanks appear in the notes, so
+        // the nth blank is the nth question. This avoids selecting the answer
+        // keys just to read blank ids.
+        let blankIndex = 0;
+        const noteData =
+          group.type === LISTENING_NOTE_TYPE
+            ? readNoteGroupData(group.questionData)
+            : null;
+
         return {
           id: group.id,
           instructions: group.instructions,
           form: form && { title: form.formTitle, wordLimit: form.wordLimit },
           multiple,
-          questions: group.questions.map((question) => {
-            const marks = questionMarks({ options: question.options, multiple });
-            const number = nextNumber;
+          note: noteData && {
+            title: noteData.title,
+            wordLimit: noteData.wordLimit,
+            sections: noteData.sections.map((section) => ({
+              heading: section.heading,
+              lines: section.bullets.map((bullet) =>
+                splitNoteLine(bullet).map((segment): ListeningNoteExamSegment => {
+                  if (segment.type === "text") {
+                    return segment;
+                  }
 
-            nextNumber += marks;
+                  const question = questions[blankIndex++];
 
-            return {
-              id: question.id,
-              number,
-              numberEnd: number + marks - 1,
-              selectCount: multiple ? marks : null,
-              text: question.questionText,
-              options: question.options.map((option) => ({
-                label: option.label,
-                text: option.optionText,
-              })),
-            };
-          }),
+                  return question
+                    ? { type: "blank", questionId: question.id, number: question.number }
+                    : { type: "text", value: "____" };
+                }),
+              ),
+            })),
+          },
+          questions,
         };
       }),
     })),
@@ -253,17 +301,20 @@ export async function getListeningResult(
             : saved?.isCorrect === true
               ? 1
               : 0,
-          text: question.questionText,
+          // A note blank is stored as its whole bullet; show the gap as ____.
+          text:
+            group.type === LISTENING_NOTE_TYPE
+              ? maskBlanks(question.questionText)
+              : question.questionText,
           sectionTitle: section.title,
           options: question.options.map((option) => ({
             label: option.label,
             text: option.optionText,
             isCorrect: option.isCorrect,
           })),
-          acceptedAnswers:
-            group.type === LISTENING_FORM_TYPE
-              ? readAcceptedAnswers(question.questionData)
-              : [],
+          acceptedAnswers: isTypedGroupType(group.type)
+            ? readAcceptedAnswers(question.questionData)
+            : [],
           answer,
           isCorrect: saved?.isCorrect === true,
           explanation: question.explanation,

@@ -6,6 +6,7 @@ import { submitListeningAttempt } from "../attempt-actions";
 import type { ListeningExam } from "../queries";
 import ListeningFormExamGroup from "./ListeningFormExamGroup";
 import ListeningMsExamGroup from "./ListeningMsExamGroup";
+import ListeningNoteExamGroup from "./ListeningNoteExamGroup";
 
 type ListeningExamClientProps = {
   exam: ListeningExam;
@@ -17,7 +18,7 @@ export default function ListeningExamClient({ exam }: ListeningExamClientProps) 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
   const [audioFailed, setAudioFailed] = useState<Record<number, boolean>>({});
-  const questionRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const questionRefs = useRef<Record<number, HTMLElement | null>>({});
 
   const section = exam.sections[sectionIndex];
   const allQuestions = exam.sections.flatMap((item) =>
@@ -39,7 +40,7 @@ export default function ListeningExamClient({ exam }: ListeningExamClientProps) 
     selectAnswer(questionId, value);
   }
 
-  function registerRow(questionId: number, node: HTMLDivElement | null) {
+  function registerRow(questionId: number, node: HTMLElement | null) {
     questionRefs.current[questionId] = node;
   }
 
@@ -158,6 +159,13 @@ export default function ListeningExamClient({ exam }: ListeningExamClientProps) 
                 />
               ) : group.multiple ? (
                 <ListeningMsExamGroup
+                  group={group}
+                  answers={answers}
+                  onChange={typeAnswer}
+                  registerRow={registerRow}
+                />
+              ) : group.note ? (
+                <ListeningNoteExamGroup
                   group={group}
                   answers={answers}
                   onChange={typeAnswer}

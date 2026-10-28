@@ -4,6 +4,7 @@ import {
   createListeningFormGroup,
   createListeningMcGroup,
   createListeningMsGroup,
+  createListeningNoteGroup,
   deleteListeningGroup,
   deleteListeningSection,
   updateListeningSection,
@@ -12,6 +13,7 @@ import ListeningDeleteButton from "@/features/listening/components/ListeningDele
 import ListeningFormGroupForm from "@/features/listening/components/ListeningFormGroupForm";
 import ListeningGroupForm from "@/features/listening/components/ListeningGroupForm";
 import ListeningMsGroupForm from "@/features/listening/components/ListeningMsGroupForm";
+import ListeningNoteGroupForm from "@/features/listening/components/ListeningNoteGroupForm";
 import { readAcceptedAnswers } from "@/features/listening/grading";
 import { DEFAULT_FORM_WORD_LIMIT } from "@/features/listening/schemas";
 import ListeningSectionForm from "@/features/listening/components/ListeningSectionForm";
@@ -106,7 +108,7 @@ export default async function ListeningSectionPage({
             Question Groups
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Multiple choice, multiple select and form completion.
+            Multiple choice, multiple select, form completion and note completion.
           </p>
         </div>
 
@@ -198,6 +200,18 @@ export default async function ListeningSectionPage({
         <ListeningMsGroupForm
           key={nextGroupOrder}
           action={createListeningMsGroup.bind(null, section.id)}
+          initialSortOrder={nextGroupOrder}
+          submitLabel="Create group"
+        />
+      </section>
+
+      <section className="mt-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h2 className="mb-4 text-base font-semibold text-gray-900">
+          Add note completion group
+        </h2>
+        <ListeningNoteGroupForm
+          key={nextGroupOrder}
+          action={createListeningNoteGroup.bind(null, section.id)}
           initialSortOrder={nextGroupOrder}
           submitLabel="Create group"
         />

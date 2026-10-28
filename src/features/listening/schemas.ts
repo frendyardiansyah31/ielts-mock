@@ -1,10 +1,19 @@
 import { z } from "zod";
 import { MAX_TYPED_ANSWER_LENGTH, normalizeTypedAnswer } from "./grading";
+import { hasBrokenBlankMarker, splitNoteLine } from "./notes";
 
 export const LISTENING_MC_TYPE = "multiple_choice";
 export const LISTENING_FORM_TYPE = "listening_form_completion";
 // Multiple choice with several correct letters ("Choose TWO letters").
 export const LISTENING_MS_TYPE = "multiple_select";
+// Notes with blanks written as {{id}} inside bullet lines.
+export const LISTENING_NOTE_TYPE = "listening_note_completion";
+
+// Groups whose questions are answered by typing and graded against a stored
+// list of accepted answers.
+export function isTypedGroupType(type: string) {
+  return type === LISTENING_FORM_TYPE || type === LISTENING_NOTE_TYPE;
+}
 
 export const MIN_MC_OPTIONS = 2;
 export const MAX_MC_OPTIONS = 5;
@@ -116,6 +125,24 @@ const typedAnswer = z
   .trim()
   .max(MAX_TYPED_ANSWER_LENGTH, `answers can be at most ${MAX_TYPED_ANSWER_LENGTH} characters`);
 
+// Drops blanks and repeats, including repeats of the main answer, so the
+// stored list holds only answers that can change the outcome.
+function cleanAlternatives(correctAnswer: string, alternatives: string[]) {
+  const seen = new Set([normalizeTypedAnswer(correctAnswer)]);
+  const cleaned: string[] = [];
+
+  for (const alternative of alternatives) {
+    const key = normalizeTypedAnswer(alternative);
+
+    if (key !== "" && !seen.has(key)) {
+      seen.add(key);
+      cleaned.push(alternative);
+    }
+  }
+
+  return cleaned;
+}
+
 // One row of the form: a label and one blank. The key lives only in
 // Question.questionData; the label is Question.questionText.
 export const ListeningFormFieldSchema = z
@@ -127,23 +154,13 @@ export const ListeningFormFieldSchema = z
       .max(MAX_FORM_ALTERNATIVES, `can have at most ${MAX_FORM_ALTERNATIVES} alternative answers`),
     explanation: z.string().trim().optional(),
   })
-  .transform((field) => {
-    // Drop blanks and repeats, including repeats of the main answer, so the
-    // stored list holds only answers that can change the outcome.
-    const seen = new Set([normalizeTypedAnswer(field.correctAnswer)]);
-    const alternativeAnswers: string[] = [];
-
-    for (const alternative of field.alternativeAnswers) {
-      const key = normalizeTypedAnswer(alternative);
-
-      if (key !== "" && !seen.has(key)) {
-        seen.add(key);
-        alternativeAnswers.push(alternative);
-      }
-    }
-
-    return { ...field, alternativeAnswers };
-  });
+  .transform((field) => ({
+    ...field,
+    alternativeAnswers: cleanAlternatives(
+      field.correctAnswer,
+      field.alternativeAnswers,
+    ),
+  }));
 
 export const ListeningFormGroupInputSchema = z.object({
   instructions: z.string().trim().min(1, "Instructions are required."),
@@ -271,4 +288,143 @@ const LETTER_COUNT_WORDS = ["", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "S
 // "TWO" for 2, used in "Choose TWO letters". Falls back to the digit.
 export function letterCountWord(count: number) {
   return LETTER_COUNT_WORDS[count] || String(count);
+}
+
+export const MAX_NOTE_SECTIONS = 20;
+export const MAX_NOTE_BLANKS = 40;
+export const MAX_NOTE_BULLET_LENGTH = 500;
+
+const NoteAnswerSchema = z
+  .object({
+    blankId: z.string().trim().min(1),
+    correctAnswer: typedAnswer.min(1, "needs a correct answer"),
+    alternativeAnswers: z
+      .array(typedAnswer)
+      .max(MAX_FORM_ALTERNATIVES, `can have at most ${MAX_FORM_ALTERNATIVES} alternative answers`),
+    explanation: z.string().trim().optional(),
+  })
+  .transform((answer) => ({
+    ...answer,
+    alternativeAnswers: cleanAlternatives(
+      answer.correctAnswer,
+      answer.alternativeAnswers,
+    ),
+  }));
+
+// Answers arrive keyed by the blank id written in the notes. The server finds
+// the blanks itself, so question order and numbers cannot be typed wrongly.
+export const ListeningNoteGroupInputSchema = z
+  .object({
+    instructions: z.string().trim().min(1, "Instructions are required."),
+    title: z.string().trim().min(1, "Note title is required.").max(200),
+    wordLimit: z.string().trim().min(1, "Word limit is required.").max(200),
+    sortOrder: z
+      .number()
+      .int("Group order must be a whole number.")
+      .min(1, "Group order must be at least 1."),
+    sections: z
+      .array(
+        z.object({
+          heading: z.string().trim().max(200),
+          bullets: z.array(z.string().trim().max(MAX_NOTE_BULLET_LENGTH, `Bullets can be at most ${MAX_NOTE_BULLET_LENGTH} characters.`)),
+        }),
+      )
+      .min(1, "At least one section is required.")
+      .max(MAX_NOTE_SECTIONS, `A note can have at most ${MAX_NOTE_SECTIONS} sections.`),
+    answers: z.array(NoteAnswerSchema),
+  })
+  .superRefine((note, ctx) => {
+    const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+
+    note.sections.forEach((section, index) => {
+      const bullets = section.bullets.filter((bullet) => bullet !== "");
+
+      if (bullets.length === 0) {
+        fail(`Section ${index + 1} needs at least one bullet.`);
+      }
+
+      if (bullets.some(hasBrokenBlankMarker)) {
+        fail(
+          `Section ${index + 1} has a broken blank marker. Write blanks as {{1}}, {{2}} with no spaces.`,
+        );
+      }
+    });
+
+    const ids = note.sections.flatMap((section) =>
+      section.bullets.flatMap((bullet) =>
+        splitNoteLine(bullet).flatMap((segment) =>
+          segment.type === "blank" ? [segment.blankId] : [],
+        ),
+      ),
+    );
+
+    if (ids.length === 0) {
+      fail("Add at least one blank to the notes, for example {{1}}.");
+    }
+
+    if (ids.length > MAX_NOTE_BLANKS) {
+      fail(`A note can have at most ${MAX_NOTE_BLANKS} blanks.`);
+    }
+
+    for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) {
+      fail(`Blank {{${id}}} is used more than once.`);
+    }
+
+    const answerIds = note.answers.map((answer) => answer.blankId);
+
+    for (const id of answerIds.filter((id) => !ids.includes(id))) {
+      fail(`The answer for {{${id}}} has no matching blank in the notes.`);
+    }
+
+    for (const id of ids.filter((id) => !answerIds.includes(id))) {
+      fail(`Blank {{${id}}} has no answer.`);
+    }
+  })
+  .transform((note) => {
+    const sections = note.sections.map((section) => ({
+      heading: section.heading,
+      bullets: section.bullets.filter((bullet) => bullet !== ""),
+    }));
+    const answerById = new Map(note.answers.map((answer) => [answer.blankId, answer]));
+    const blanks: {
+      blankId: string;
+      // The bullet the blank sits in, kept as Question.questionText.
+      line: string;
+      correctAnswer: string;
+      alternativeAnswers: string[];
+      explanation?: string;
+    }[] = [];
+
+    for (const section of sections) {
+      for (const bullet of section.bullets) {
+        for (const segment of splitNoteLine(bullet)) {
+          const answer =
+            segment.type === "blank" ? answerById.get(segment.blankId) : undefined;
+
+          if (answer) {
+            blanks.push({
+              blankId: answer.blankId,
+              line: bullet,
+              correctAnswer: answer.correctAnswer,
+              alternativeAnswers: answer.alternativeAnswers,
+              explanation: answer.explanation,
+            });
+          }
+        }
+      }
+    }
+
+    return { ...note, sections, blanks };
+  });
+
+export type ListeningNoteGroupInput = z.infer<typeof ListeningNoteGroupInputSchema>;
+
+export function validateListeningNoteGroup(
+  value: unknown,
+): { data: ListeningNoteGroupInput; error: null } | { data: null; error: string } {
+  const result = ListeningNoteGroupInputSchema.safeParse(value);
+
+  return result.success
+    ? { data: result.data, error: null }
+    : { data: null, error: describeIssue(result.error, "answers", "Blank") };
 }

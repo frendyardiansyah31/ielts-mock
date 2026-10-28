@@ -6,14 +6,24 @@ import {
   questionMarks,
   readAcceptedAnswers,
 } from "./grading";
+import {
+  hasBrokenBlankMarker,
+  listBlankIds,
+  maskBlanks,
+  readBlankId,
+  readNoteGroupData,
+  splitNoteLine,
+} from "./notes";
 import { calculateListeningBandScore } from "./scoring";
 import {
   ListeningSectionInputSchema,
+  isTypedGroupType,
   letterCountWord,
   readFormGroupData,
   validateListeningFormGroup,
   validateListeningMcGroup,
   validateListeningMsGroup,
+  validateListeningNoteGroup,
 } from "./schemas";
 
 let passed = 0;
@@ -563,6 +573,186 @@ test("letterCountWord names small counts", () => {
   assert.equal(letterCountWord(2), "TWO");
   assert.equal(letterCountWord(3), "THREE");
   assert.equal(letterCountWord(9), "9");
+});
+
+// ---- Note completion ----
+
+test("splitNoteLine splits text and blanks, including several in one line", () => {
+  assert.deepEqual(splitNoteLine("Merchants used {{1}} to move goods"), [
+    { type: "text", value: "Merchants used " },
+    { type: "blank", blankId: "1" },
+    { type: "text", value: " to move goods" },
+  ]);
+  assert.deepEqual(splitNoteLine("{{1}}{{2}}"), [
+    { type: "blank", blankId: "1" },
+    { type: "blank", blankId: "2" },
+  ]);
+  assert.deepEqual(splitNoteLine("from {{a}} to {{b}}."), [
+    { type: "text", value: "from " },
+    { type: "blank", blankId: "a" },
+    { type: "text", value: " to " },
+    { type: "blank", blankId: "b" },
+    { type: "text", value: "." },
+  ]);
+  assert.deepEqual(splitNoteLine("no blanks here"), [
+    { type: "text", value: "no blanks here" },
+  ]);
+  assert.deepEqual(splitNoteLine(""), []);
+});
+
+test("hasBrokenBlankMarker finds bad markers and accepts good ones", () => {
+  for (const line of ["{{ 1 }}", "{{}}", "open {{1", "close 1}}", "{{1}} and {{"]) {
+    assert.equal(hasBrokenBlankMarker(line), true, line);
+  }
+  for (const line of ["{{1}}", "plain [1] text", "a {{x_2}} b"]) {
+    assert.equal(hasBrokenBlankMarker(line), false, line);
+  }
+});
+
+test("listBlankIds follows reading order across sections", () => {
+  assert.deepEqual(
+    listBlankIds([
+      { heading: "A", bullets: ["x {{2}} y", "z"] },
+      { heading: "B", bullets: ["{{1}} and {{3}}"] },
+    ]),
+    ["2", "1", "3"],
+  );
+});
+
+test("maskBlanks shows every blank as a gap", () => {
+  assert.equal(maskBlanks("from {{1}} to {{2}}"), "from ____ to ____");
+});
+
+test("readNoteGroupData and readBlankId read stored data defensively", () => {
+  assert.deepEqual(
+    readNoteGroupData({
+      title: "T",
+      wordLimit: "ONE WORD",
+      sections: [{ heading: "H", bullets: ["a", 3, "b"] }, "bad", null],
+    }),
+    { title: "T", wordLimit: "ONE WORD", sections: [{ heading: "H", bullets: ["a", "b"] }] },
+  );
+  assert.deepEqual(readNoteGroupData(null), { title: "", wordLimit: "", sections: [] });
+  assert.equal(readBlankId({ blankId: "7" }), "7");
+  assert.equal(readBlankId({ blankId: 7 }), "");
+  assert.equal(readBlankId([]), "");
+});
+
+const validNote = {
+  instructions: "Complete the notes below.",
+  title: "THE EARLY RIVER CIVILIZATION",
+  wordLimit: "NO MORE THAN TWO WORDS AND/OR A NUMBER",
+  sortOrder: 1,
+  sections: [
+    {
+      heading: "Trade and Transport",
+      bullets: ["Settlements grew rapidly.", "Merchants relied on {{1}} to move goods.", ""],
+    },
+    {
+      heading: "",
+      bullets: ["Specialized {{2}} units monitored squares, with {{3}} nearby."],
+    },
+  ],
+  answers: [
+    { blankId: "1", correctAnswer: "waterways", alternativeAnswers: ["local rivers", "Waterways", ""] },
+    { blankId: "2", correctAnswer: "armed guards", alternativeAnswers: [], explanation: "Paragraph B" },
+    { blankId: "3", correctAnswer: "12", alternativeAnswers: [] },
+  ],
+};
+
+test("valid note passes; blanks follow the notes, not the answer order", () => {
+  const reordered = { ...validNote, answers: [...validNote.answers].reverse() };
+  const result = validateListeningNoteGroup(reordered);
+  assert.equal(result.error, null);
+  assert.deepEqual(
+    result.data?.blanks.map((blank) => blank.blankId),
+    ["1", "2", "3"],
+  );
+  assert.equal(result.data?.blanks[0].line, "Merchants relied on {{1}} to move goods.");
+  assert.equal(result.data?.blanks[2].line, result.data?.blanks[1].line);
+  assert.deepEqual(result.data?.blanks[0].alternativeAnswers, ["local rivers"]);
+  assert.deepEqual(result.data?.sections[0].bullets.length, 2, "empty bullet lines are dropped");
+});
+
+test("note without blanks is rejected", () => {
+  const note = {
+    ...validNote,
+    sections: [{ heading: "H", bullets: ["no blanks"] }],
+    answers: [],
+  };
+  assert.match(validateListeningNoteGroup(note).error ?? "", /at least one blank/);
+});
+
+test("blank without an answer, or answer without a blank, is rejected", () => {
+  const noAnswer = { ...validNote, answers: validNote.answers.slice(0, 2) };
+  assert.match(validateListeningNoteGroup(noAnswer).error ?? "", /Blank \{\{3\}\} has no answer/);
+
+  const extra = {
+    ...validNote,
+    answers: [...validNote.answers, { blankId: "9", correctAnswer: "x", alternativeAnswers: [] }],
+  };
+  assert.match(validateListeningNoteGroup(extra).error ?? "", /answer for \{\{9\}\} has no matching blank/);
+});
+
+test("answer with empty correct answer is rejected, with its number", () => {
+  const note = {
+    ...validNote,
+    answers: [validNote.answers[0], { ...validNote.answers[1], correctAnswer: " " }, validNote.answers[2]],
+  };
+  assert.match(validateListeningNoteGroup(note).error ?? "", /^Blank 2 needs a correct answer/);
+});
+
+test("duplicate blank ids and broken markers are rejected", () => {
+  const duplicate = {
+    ...validNote,
+    sections: [{ heading: "H", bullets: ["a {{1}}", "b {{1}}"] }],
+    answers: [validNote.answers[0]],
+  };
+  assert.match(validateListeningNoteGroup(duplicate).error ?? "", /\{\{1\}\} is used more than once/);
+
+  const broken = {
+    ...validNote,
+    sections: [{ heading: "H", bullets: ["a {{ 1 }}", "b {{1}}"] }],
+    answers: [validNote.answers[0]],
+  };
+  assert.match(validateListeningNoteGroup(broken).error ?? "", /broken blank marker/);
+});
+
+test("note limits: sections, empty section, blanks, title and word limit", () => {
+  assert.ok(validateListeningNoteGroup({ ...validNote, sections: [] }).error);
+  assert.ok(validateListeningNoteGroup({ ...validNote, title: " " }).error);
+  assert.ok(validateListeningNoteGroup({ ...validNote, wordLimit: "" }).error);
+
+  const empty = { ...validNote, sections: [...validNote.sections, { heading: "H", bullets: ["", " "] }] };
+  assert.match(validateListeningNoteGroup(empty).error ?? "", /Section 3 needs at least one bullet/);
+
+  const ids = Array.from({ length: 41 }, (_, index) => String(index + 1));
+  const many = {
+    ...validNote,
+    sections: [{ heading: "H", bullets: ids.map((id) => `x {{${id}}}`) }],
+    answers: ids.map((id) => ({ blankId: id, correctAnswer: "a", alternativeAnswers: [] })),
+  };
+  assert.match(validateListeningNoteGroup(many).error ?? "", /at most 40 blanks/);
+});
+
+test("note and form groups are both typed; other groups are not", () => {
+  assert.equal(isTypedGroupType("listening_note_completion"), true);
+  assert.equal(isTypedGroupType("listening_form_completion"), true);
+  assert.equal(isTypedGroupType("multiple_choice"), false);
+  assert.equal(isTypedGroupType("multiple_select"), false);
+});
+
+test("note blanks are graded as typed answers", () => {
+  const noteQuestions = [
+    { id: 30, options: [], acceptedAnswers: ["waterways", "local rivers"] },
+    { id: 31, options: [], acceptedAnswers: ["armed guards"] },
+  ];
+  const result = gradeListeningAnswers(noteQuestions, [
+    { questionId: 30, answer: " Local   Rivers " },
+    { questionId: 31, answer: "guards" },
+  ]);
+  assert.equal(result.correctCount, 1);
+  assert.deepEqual(result.graded.map((answer) => answer.isCorrect), [true, false]);
 });
 
 console.log(`\n${passed} passed`);
