@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { SubmittedAnswersSchema } from "@/lib/schemas/attempt";
-import { gradeListeningAnswers } from "./grading";
+import { gradeListeningAnswers, readAcceptedAnswers } from "./grading";
+import { LISTENING_FORM_TYPE } from "./schemas";
 import { calculateListeningBandScore } from "./scoring";
 import { LISTENING_MODULE } from "@/lib/examModules";
 
@@ -71,7 +72,17 @@ export async function submitListeningAttempt(
 
   // Only questions of this attempt's own test can be answered.
   const questions = attempt.test.listeningSections.flatMap((section) =>
-    section.questionGroups.flatMap((group) => group.questions),
+    section.questionGroups.flatMap((group) =>
+      group.questions.map((question) => ({
+        id: question.id,
+        options: question.options,
+        // Form completion is graded from the stored key, never from the client.
+        acceptedAnswers:
+          group.type === LISTENING_FORM_TYPE
+            ? readAcceptedAnswers(question.questionData)
+            : undefined,
+      })),
+    ),
   );
 
   const { graded, correctCount, totalQuestions } = gradeListeningAnswers(

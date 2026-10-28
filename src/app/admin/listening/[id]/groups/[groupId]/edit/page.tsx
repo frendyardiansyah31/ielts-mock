@@ -1,7 +1,17 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { updateListeningMcGroup } from "@/features/listening/admin-actions";
+import {
+  updateListeningFormGroup,
+  updateListeningMcGroup,
+} from "@/features/listening/admin-actions";
+import ListeningFormGroupForm from "@/features/listening/components/ListeningFormGroupForm";
 import ListeningGroupForm from "@/features/listening/components/ListeningGroupForm";
+import { readAcceptedAnswers } from "@/features/listening/grading";
+import {
+  LISTENING_FORM_TYPE,
+  LISTENING_MC_TYPE,
+  readFormGroupData,
+} from "@/features/listening/schemas";
 
 type EditListeningGroupPageProps = {
   params: Promise<{ id: string; groupId: string }>;
@@ -32,10 +42,14 @@ export default async function EditListeningGroupPage({
   if (
     !group ||
     !group.listeningSection ||
-    group.listeningSectionId !== sectionId
+    group.listeningSectionId !== sectionId ||
+    (group.type !== LISTENING_MC_TYPE && group.type !== LISTENING_FORM_TYPE)
   ) {
     notFound();
   }
+
+  const isForm = group.type === LISTENING_FORM_TYPE;
+  const formData = readFormGroupData(group.questionData);
 
   const initialQuestions = group.questions.map((question) => ({
     key: String(question.id),
@@ -70,13 +84,37 @@ export default async function EditListeningGroupPage({
       </div>
 
       <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <ListeningGroupForm
-          action={updateListeningMcGroup.bind(null, group.id)}
-          initialInstructions={group.instructions}
-          initialSortOrder={group.sortOrder}
-          initialQuestions={initialQuestions}
-          submitLabel="Save changes"
-        />
+        {isForm ? (
+          <ListeningFormGroupForm
+            action={updateListeningFormGroup.bind(null, group.id)}
+            initialInstructions={group.instructions}
+            initialFormTitle={formData.formTitle}
+            initialWordLimit={formData.wordLimit}
+            initialSortOrder={group.sortOrder}
+            initialFields={group.questions.map((question) => {
+              const [correctAnswer = "", ...alternatives] = readAcceptedAnswers(
+                question.questionData,
+              );
+
+              return {
+                key: String(question.id),
+                fieldLabel: question.questionText,
+                correctAnswer,
+                alternativeAnswers: alternatives.join("\n"),
+                explanation: question.explanation ?? "",
+              };
+            })}
+            submitLabel="Save changes"
+          />
+        ) : (
+          <ListeningGroupForm
+            action={updateListeningMcGroup.bind(null, group.id)}
+            initialInstructions={group.instructions}
+            initialSortOrder={group.sortOrder}
+            initialQuestions={initialQuestions}
+            submitLabel="Save changes"
+          />
+        )}
       </section>
     </main>
   );

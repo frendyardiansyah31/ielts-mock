@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { LISTENING_MODULE } from "@/lib/examModules";
 import {
+  LISTENING_FORM_TYPE,
   LISTENING_MC_TYPE,
   ListeningSectionInputSchema,
+  validateListeningFormGroup,
   validateListeningMcGroup,
 } from "./schemas";
 
@@ -85,6 +87,132 @@ function toQuestionCreate(
       })),
     },
   };
+}
+
+function parseFormGroupForm(formData: FormData) {
+  const fieldsRaw = formData.get("fields")?.toString();
+  let fields: unknown;
+
+  try {
+    fields = fieldsRaw ? JSON.parse(fieldsRaw) : [];
+  } catch {
+    throw new ListeningAdminError("Invalid form fields data.");
+  }
+
+  const result = validateListeningFormGroup({
+    instructions: formData.get("instructions")?.toString() ?? "",
+    formTitle: formData.get("formTitle")?.toString() ?? "",
+    wordLimit: formData.get("wordLimit")?.toString() ?? "",
+    sortOrder: Number(formData.get("sortOrder")),
+    fields,
+  });
+
+  if (result.data === null) {
+    throw new ListeningAdminError(result.error);
+  }
+
+  return result.data;
+}
+
+function toFormQuestionCreate(
+  field: ReturnType<typeof parseFormGroupForm>["fields"][number],
+  index: number,
+) {
+  return {
+    questionText: field.fieldLabel,
+    explanation: field.explanation || null,
+    sortOrder: index + 1,
+    // The key lives only here; a form question has no Option rows.
+    questionData: {
+      correctAnswer: field.correctAnswer,
+      alternativeAnswers: field.alternativeAnswers,
+    },
+  };
+}
+
+type QuestionCreate =
+  | ReturnType<typeof toQuestionCreate>
+  | ReturnType<typeof toFormQuestionCreate>;
+
+type GroupWrite = {
+  type: string;
+  instructions: string;
+  sortOrder: number;
+  // Group-level data, such as the form title. Omitted for multiple choice.
+  questionData?: { formTitle: string; wordLimit: string };
+  questions: QuestionCreate[];
+};
+
+async function createGroup(sectionId: number, input: GroupWrite) {
+  await prisma.$transaction(async (tx) => {
+    const section = await tx.listeningSection.findUnique({
+      where: { id: sectionId },
+      select: { id: true },
+    });
+
+    if (!section) {
+      throw new ListeningAdminError("Section not found.");
+    }
+
+    await tx.questionGroup.create({
+      data: {
+        listeningSectionId: sectionId,
+        type: input.type,
+        instructions: input.instructions,
+        sortOrder: input.sortOrder,
+        questionData: input.questionData,
+        questions: { create: input.questions },
+      },
+    });
+  });
+
+  revalidatePath(`/admin/listening/${sectionId}`);
+}
+
+// Replaces the questions of an unused group of the given type.
+async function updateGroup(groupId: number, input: GroupWrite) {
+  const sectionId = await prisma.$transaction(async (tx) => {
+    const group = await tx.questionGroup.findUnique({
+      where: { id: groupId },
+      include: { questions: { include: { answers: { take: 1 } } } },
+    });
+
+    // The type check keeps one editor from rewriting the other's groups.
+    if (
+      !group ||
+      group.listeningSectionId === null ||
+      group.type !== input.type
+    ) {
+      throw new ListeningAdminError("Question group not found.");
+    }
+
+    if (group.questions.some((question) => question.answers.length > 0)) {
+      throw new ListeningAdminError(
+        "This question group cannot be edited because it has already been used in an attempt.",
+      );
+    }
+
+    await tx.questionGroup.update({
+      where: { id: groupId },
+      data: {
+        instructions: input.instructions,
+        sortOrder: input.sortOrder,
+        ...(input.questionData ? { questionData: input.questionData } : {}),
+      },
+    });
+
+    await tx.question.deleteMany({ where: { questionGroupId: groupId } });
+
+    for (const question of input.questions) {
+      await tx.question.create({
+        data: { questionGroupId: groupId, ...question },
+      });
+    }
+
+    return group.listeningSectionId;
+  });
+
+  revalidatePath(`/admin/listening/${sectionId}`);
 }
 
 export async function createListeningSection(
@@ -167,28 +295,12 @@ export async function createListeningMcGroup(
   try {
     const input = parseGroupForm(formData);
 
-    await prisma.$transaction(async (tx) => {
-      const section = await tx.listeningSection.findUnique({
-        where: { id: sectionId },
-        select: { id: true },
-      });
-
-      if (!section) {
-        throw new ListeningAdminError("Section not found.");
-      }
-
-      await tx.questionGroup.create({
-        data: {
-          listeningSectionId: sectionId,
-          type: LISTENING_MC_TYPE,
-          instructions: input.instructions,
-          sortOrder: input.sortOrder,
-          questions: { create: input.questions.map(toQuestionCreate) },
-        },
-      });
+    await createGroup(sectionId, {
+      type: LISTENING_MC_TYPE,
+      instructions: input.instructions,
+      sortOrder: input.sortOrder,
+      questions: input.questions.map(toQuestionCreate),
     });
-
-    revalidatePath(`/admin/listening/${sectionId}`);
 
     return { success: true, message: "Question group created successfully." };
   } catch (error) {
@@ -204,46 +316,60 @@ export async function updateListeningMcGroup(
   try {
     const input = parseGroupForm(formData);
 
-    const sectionId = await prisma.$transaction(async (tx) => {
-      const group = await tx.questionGroup.findUnique({
-        where: { id: groupId },
-        include: { questions: { include: { answers: { take: 1 } } } },
-      });
-
-      if (!group || group.listeningSectionId === null) {
-        throw new ListeningAdminError("Question group not found.");
-      }
-
-      if (group.questions.some((question) => question.answers.length > 0)) {
-        throw new ListeningAdminError(
-          "This question group cannot be edited because it has already been used in an attempt.",
-        );
-      }
-
-      await tx.questionGroup.update({
-        where: { id: groupId },
-        data: {
-          instructions: input.instructions,
-          sortOrder: input.sortOrder,
-        },
-      });
-
-      await tx.question.deleteMany({ where: { questionGroupId: groupId } });
-
-      for (const [index, question] of input.questions.entries()) {
-        await tx.question.create({
-          data: { questionGroupId: groupId, ...toQuestionCreate(question, index) },
-        });
-      }
-
-      return group.listeningSectionId;
+    await updateGroup(groupId, {
+      type: LISTENING_MC_TYPE,
+      instructions: input.instructions,
+      sortOrder: input.sortOrder,
+      questions: input.questions.map(toQuestionCreate),
     });
-
-    revalidatePath(`/admin/listening/${sectionId}`);
 
     return { success: true, message: "Question group updated successfully." };
   } catch (error) {
     return failure(error, "Failed to update question group. Please try again.");
+  }
+}
+
+export async function createListeningFormGroup(
+  sectionId: number,
+  _previousState: ListeningActionState,
+  formData: FormData,
+): Promise<ListeningActionState> {
+  try {
+    const input = parseFormGroupForm(formData);
+
+    await createGroup(sectionId, {
+      type: LISTENING_FORM_TYPE,
+      instructions: input.instructions,
+      sortOrder: input.sortOrder,
+      questionData: { formTitle: input.formTitle, wordLimit: input.wordLimit },
+      questions: input.fields.map(toFormQuestionCreate),
+    });
+
+    return { success: true, message: "Form completion group created successfully." };
+  } catch (error) {
+    return failure(error, "Failed to create form completion group. Please try again.");
+  }
+}
+
+export async function updateListeningFormGroup(
+  groupId: number,
+  _previousState: ListeningActionState,
+  formData: FormData,
+): Promise<ListeningActionState> {
+  try {
+    const input = parseFormGroupForm(formData);
+
+    await updateGroup(groupId, {
+      type: LISTENING_FORM_TYPE,
+      instructions: input.instructions,
+      sortOrder: input.sortOrder,
+      questionData: { formTitle: input.formTitle, wordLimit: input.wordLimit },
+      questions: input.fields.map(toFormQuestionCreate),
+    });
+
+    return { success: true, message: "Form completion group updated successfully." };
+  } catch (error) {
+    return failure(error, "Failed to update form completion group. Please try again.");
   }
 }
 

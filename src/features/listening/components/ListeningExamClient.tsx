@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import ExamTimer from "@/components/exam/ExamTimer";
 import { submitListeningAttempt } from "../attempt-actions";
 import type { ListeningExam } from "../queries";
+import ListeningFormExamGroup from "./ListeningFormExamGroup";
 
 type ListeningExamClientProps = {
   exam: ListeningExam;
@@ -25,6 +26,20 @@ export default function ListeningExamClient({ exam }: ListeningExamClientProps) 
 
   function selectAnswer(questionId: number, label: string) {
     setAnswers((current) => ({ ...current, [questionId]: label }));
+  }
+
+  // A blank field is unanswered, so it is dropped instead of stored as spaces.
+  function typeAnswer(questionId: number, value: string) {
+    if (value.trim() === "") {
+      clearAnswer(questionId);
+      return;
+    }
+
+    selectAnswer(questionId, value);
+  }
+
+  function registerRow(questionId: number, node: HTMLDivElement | null) {
+    questionRefs.current[questionId] = node;
   }
 
   function clearAnswer(questionId: number) {
@@ -133,6 +148,14 @@ export default function ListeningExamClient({ exam }: ListeningExamClientProps) 
               )}
               <p className="mt-1 text-sm text-gray-600">{group.instructions}</p>
 
+              {group.form ? (
+                <ListeningFormExamGroup
+                  group={group}
+                  answers={answers}
+                  onChange={typeAnswer}
+                  registerRow={registerRow}
+                />
+              ) : (
               <div className="mt-5 space-y-6">
                 {group.questions.map((question) => (
                   <div
@@ -199,6 +222,7 @@ export default function ListeningExamClient({ exam }: ListeningExamClientProps) 
                   </div>
                 ))}
               </div>
+              )}
             </section>
           );
         })}

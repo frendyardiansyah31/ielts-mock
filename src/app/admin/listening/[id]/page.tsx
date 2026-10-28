@@ -1,13 +1,17 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import {
+  createListeningFormGroup,
   createListeningMcGroup,
   deleteListeningGroup,
   deleteListeningSection,
   updateListeningSection,
 } from "@/features/listening/admin-actions";
 import ListeningDeleteButton from "@/features/listening/components/ListeningDeleteButton";
+import ListeningFormGroupForm from "@/features/listening/components/ListeningFormGroupForm";
 import ListeningGroupForm from "@/features/listening/components/ListeningGroupForm";
+import { readAcceptedAnswers } from "@/features/listening/grading";
+import { DEFAULT_FORM_WORD_LIMIT } from "@/features/listening/schemas";
 import ListeningSectionForm from "@/features/listening/components/ListeningSectionForm";
 
 type ListeningSectionPageProps = {
@@ -100,7 +104,7 @@ export default async function ListeningSectionPage({
             Question Groups
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Multiple choice (one correct answer).
+            Multiple choice (one correct answer) and form completion.
           </p>
         </div>
 
@@ -147,6 +151,11 @@ export default async function ListeningSectionPage({
                         <p className="text-sm font-medium text-gray-900">
                           {question.sortOrder}. {question.questionText}
                         </p>
+                        {readAcceptedAnswers(question.questionData).length > 0 && (
+                          <p className="mt-2 text-sm text-gray-600">
+                            {readAcceptedAnswers(question.questionData).join(" / ")} ✓
+                          </p>
+                        )}
                         <div className="mt-2 space-y-1">
                           {question.options.map((option) => (
                             <p
@@ -176,6 +185,19 @@ export default async function ListeningSectionPage({
           key={nextGroupOrder}
           action={createListeningMcGroup.bind(null, section.id)}
           initialSortOrder={nextGroupOrder}
+          submitLabel="Create group"
+        />
+      </section>
+
+      <section className="mt-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h2 className="mb-4 text-base font-semibold text-gray-900">
+          Add form completion group
+        </h2>
+        <ListeningFormGroupForm
+          key={nextGroupOrder}
+          action={createListeningFormGroup.bind(null, section.id)}
+          initialSortOrder={nextGroupOrder}
+          initialWordLimit={DEFAULT_FORM_WORD_LIMIT}
           submitLabel="Create group"
         />
       </section>

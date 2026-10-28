@@ -1,9 +1,15 @@
 // Plain script, like src/lib/passageParser.test.ts. Run: npx tsx src/features/listening/listening.test.ts
 import assert from "node:assert/strict";
-import { gradeListeningAnswers } from "./grading";
+import {
+  gradeListeningAnswers,
+  normalizeTypedAnswer,
+  readAcceptedAnswers,
+} from "./grading";
 import { calculateListeningBandScore } from "./scoring";
 import {
   ListeningSectionInputSchema,
+  readFormGroupData,
+  validateListeningFormGroup,
   validateListeningMcGroup,
 } from "./schemas";
 
@@ -197,6 +203,190 @@ test("section with bad audio URL or empty title is rejected", () => {
     ListeningSectionInputSchema.safeParse({ ...validSection, title: " " }).success,
     false,
   );
+});
+
+// ---- Form completion ----
+
+const typedQuestions = [
+  { id: 10, options: [], acceptedAnswers: ["John Smith", "J. Smith"] },
+  { id: 11, options: [], acceptedAnswers: ["AX-8821"] },
+  { id: 12, options: [], acceptedAnswers: ["double room", "double"] },
+];
+
+test("typed answer matches ignoring case and extra spaces", () => {
+  const result = gradeListeningAnswers(typedQuestions, [
+    { questionId: 10, answer: "  john   SMITH " },
+  ]);
+  assert.equal(result.correctCount, 1);
+  assert.equal(result.graded[0].isCorrect, true);
+  assert.equal(result.graded[0].answer, "john   SMITH");
+});
+
+test("typed answer matches an alternative", () => {
+  const result = gradeListeningAnswers(typedQuestions, [
+    { questionId: 12, answer: "Double" },
+  ]);
+  assert.equal(result.correctCount, 1);
+});
+
+test("each blank is graded independently", () => {
+  const result = gradeListeningAnswers(typedQuestions, [
+    { questionId: 10, answer: "John Smith" },
+    { questionId: 11, answer: "AX8821" },
+    { questionId: 12, answer: "single" },
+  ]);
+  assert.deepEqual(
+    result.graded.map((answer) => answer.isCorrect),
+    [true, false, false],
+  );
+  assert.equal(result.correctCount, 1);
+  assert.equal(result.totalQuestions, 3);
+});
+
+test("punctuation and hyphens are not stripped", () => {
+  assert.equal(normalizeTypedAnswer(" AX-8821 "), "ax-8821");
+  const result = gradeListeningAnswers(typedQuestions, [
+    { questionId: 11, answer: "ax 8821" },
+  ]);
+  assert.equal(result.correctCount, 0);
+});
+
+test("a partial answer is not accepted", () => {
+  const result = gradeListeningAnswers(typedQuestions, [
+    { questionId: 10, answer: "Smith" },
+  ]);
+  assert.equal(result.correctCount, 0);
+});
+
+test("blank or whitespace typed answer is not stored and counts as incorrect", () => {
+  const result = gradeListeningAnswers(typedQuestions, [
+    { questionId: 10, answer: "" },
+    { questionId: 11, answer: "   " },
+  ]);
+  assert.equal(result.graded.length, 0);
+  assert.equal(result.correctCount, 0);
+  assert.equal(result.totalQuestions, 3);
+});
+
+test("over-long typed answer is rejected", () => {
+  assert.throws(
+    () =>
+      gradeListeningAnswers(typedQuestions, [
+        { questionId: 10, answer: "a".repeat(201) },
+      ]),
+    /too long/,
+  );
+});
+
+test("typed answer for a question of another test is rejected", () => {
+  assert.throws(
+    () => gradeListeningAnswers(typedQuestions, [{ questionId: 99, answer: "x" }]),
+    /Invalid question/,
+  );
+});
+
+test("choice and typed questions can be graded together", () => {
+  const result = gradeListeningAnswers(
+    [...questions, ...typedQuestions],
+    [
+      { questionId: 1, answer: "B" },
+      { questionId: 10, answer: "j. smith" },
+    ],
+  );
+  assert.equal(result.correctCount, 2);
+  assert.equal(result.totalQuestions, 5);
+});
+
+test("readAcceptedAnswers reads questionData defensively", () => {
+  assert.deepEqual(
+    readAcceptedAnswers({ correctAnswer: "a", alternativeAnswers: ["b", "", 3] }),
+    ["a", "b"],
+  );
+  assert.deepEqual(readAcceptedAnswers(null), []);
+  assert.deepEqual(readAcceptedAnswers([]), []);
+  assert.deepEqual(readAcceptedAnswers("x"), []);
+  assert.deepEqual(readAcceptedAnswers({ alternativeAnswers: "b" }), []);
+});
+
+const validForm = {
+  instructions: "Complete the form below.",
+  formTitle: "Accommodation enquiry form",
+  wordLimit: "NO MORE THAN TWO WORDS AND/OR A NUMBER",
+  sortOrder: 1,
+  fields: [
+    { fieldLabel: "Customer name", correctAnswer: "John Smith", alternativeAnswers: ["J. Smith"] },
+    { fieldLabel: "Room type", correctAnswer: "double room", alternativeAnswers: [] },
+  ],
+};
+
+test("valid form passes", () => {
+  assert.equal(validateListeningFormGroup(validForm).error, null);
+});
+
+test("form without fields is rejected", () => {
+  assert.ok(validateListeningFormGroup({ ...validForm, fields: [] }).error);
+});
+
+test("form without title or word limit is rejected", () => {
+  assert.ok(validateListeningFormGroup({ ...validForm, formTitle: " " }).error);
+  assert.ok(validateListeningFormGroup({ ...validForm, wordLimit: "" }).error);
+});
+
+test("field without label or answer is rejected, with its number", () => {
+  const noLabel = {
+    ...validForm,
+    fields: [validForm.fields[0], { ...validForm.fields[1], fieldLabel: " " }],
+  };
+  assert.match(validateListeningFormGroup(noLabel).error ?? "", /^Field 2 needs a field label/);
+
+  const noAnswer = {
+    ...validForm,
+    fields: [{ ...validForm.fields[0], correctAnswer: "  " }],
+  };
+  assert.match(validateListeningFormGroup(noAnswer).error ?? "", /^Field 1 needs a correct answer/);
+});
+
+test("over-long answers and too many alternatives are rejected", () => {
+  const long = {
+    ...validForm,
+    fields: [{ ...validForm.fields[0], correctAnswer: "a".repeat(201) }],
+  };
+  assert.match(validateListeningFormGroup(long).error ?? "", /at most 200 characters/);
+
+  const many = {
+    ...validForm,
+    fields: [
+      {
+        ...validForm.fields[0],
+        alternativeAnswers: Array.from({ length: 11 }, (_, index) => `alt ${index}`),
+      },
+    ],
+  };
+  assert.match(validateListeningFormGroup(many).error ?? "", /at most 10 alternative/);
+});
+
+test("alternatives are cleaned: blanks, repeats and the main answer removed", () => {
+  const result = validateListeningFormGroup({
+    ...validForm,
+    fields: [
+      {
+        fieldLabel: "Name",
+        correctAnswer: "John Smith",
+        alternativeAnswers: [" Smith ", "", "smith", "JOHN  smith", "J. Smith"],
+      },
+    ],
+  });
+  assert.equal(result.error, null);
+  assert.deepEqual(result.data?.fields[0].alternativeAnswers, ["Smith", "J. Smith"]);
+});
+
+test("readFormGroupData falls back for missing data", () => {
+  assert.deepEqual(readFormGroupData({ formTitle: "T", wordLimit: "ONE WORD" }), {
+    formTitle: "T",
+    wordLimit: "ONE WORD",
+  });
+  assert.equal(readFormGroupData(null).formTitle, "");
+  assert.match(readFormGroupData([]).wordLimit, /TWO WORDS/);
 });
 
 console.log(`\n${passed} passed`);

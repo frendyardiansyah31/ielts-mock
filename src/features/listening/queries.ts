@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { LISTENING_MODULE } from "@/lib/examModules";
+import { readAcceptedAnswers } from "./grading";
+import { LISTENING_FORM_TYPE, readFormGroupData } from "./schemas";
 
 // What the candidate's browser receives. Options carry label and text only:
 // no isCorrect, no questionData, no explanation.
@@ -13,6 +15,8 @@ export type ListeningExamQuestion = {
 export type ListeningExamGroup = {
   id: number;
   instructions: string;
+  // Set for form completion groups; each question's text is the field label.
+  form: { title: string; wordLimit: string } | null;
   questions: ListeningExamQuestion[];
 };
 
@@ -57,7 +61,11 @@ export async function getListeningExam(
                 orderBy: { sortOrder: "asc" },
                 select: {
                   id: true,
+                  type: true,
                   instructions: true,
+                  // Group data holds the form title and word limit only; the
+                  // answer keys are on Question.questionData, which is not selected.
+                  questionData: true,
                   questions: {
                     orderBy: { sortOrder: "asc" },
                     select: {
@@ -97,19 +105,27 @@ export async function getListeningExam(
       id: section.id,
       title: section.title,
       audioUrl: section.audioUrl,
-      groups: section.questionGroups.map((group) => ({
-        id: group.id,
-        instructions: group.instructions,
-        questions: group.questions.map((question) => ({
-          id: question.id,
-          number: ++number,
-          text: question.questionText,
-          options: question.options.map((option) => ({
-            label: option.label,
-            text: option.optionText,
+      groups: section.questionGroups.map((group) => {
+        const form =
+          group.type === LISTENING_FORM_TYPE
+            ? readFormGroupData(group.questionData)
+            : null;
+
+        return {
+          id: group.id,
+          instructions: group.instructions,
+          form: form && { title: form.formTitle, wordLimit: form.wordLimit },
+          questions: group.questions.map((question) => ({
+            id: question.id,
+            number: ++number,
+            text: question.questionText,
+            options: question.options.map((option) => ({
+              label: option.label,
+              text: option.optionText,
+            })),
           })),
-        })),
-      })),
+        };
+      }),
     })),
   };
 }
@@ -120,6 +136,9 @@ export type ListeningReviewQuestion = {
   text: string;
   sectionTitle: string;
   options: { label: string; text: string; isCorrect: boolean }[];
+  // Form completion fields: the main answer first, then alternatives.
+  // Empty for multiple choice.
+  acceptedAnswers: string[];
   answer: string | null;
   isCorrect: boolean;
   explanation: string | null;
@@ -196,6 +215,10 @@ export async function getListeningResult(
             text: option.optionText,
             isCorrect: option.isCorrect,
           })),
+          acceptedAnswers:
+            group.type === LISTENING_FORM_TYPE
+              ? readAcceptedAnswers(question.questionData)
+              : [],
           answer: typeof saved?.answer === "string" ? saved.answer : null,
           isCorrect: saved?.isCorrect === true,
           explanation: question.explanation,

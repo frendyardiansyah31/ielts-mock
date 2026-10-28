@@ -42,10 +42,12 @@ export default function ListeningResultView({ result }: ListeningResultViewProps
 
           <div className="mt-6 space-y-6">
             {result.questions.map((question) => {
+              const isTyped = question.acceptedAnswers.length > 0;
               const selected = question.options.find(
                 (option) => option.label === question.answer,
               );
               const correct = question.options.find((option) => option.isCorrect);
+              const [mainAnswer, ...otherAnswers] = question.acceptedAnswers;
 
               return (
                 <div
@@ -63,15 +65,28 @@ export default function ListeningResultView({ result }: ListeningResultViewProps
 
                   <p className="mt-3 text-sm text-gray-700">
                     <span className="font-medium">Your answer:</span>{" "}
-                    {selected
-                      ? `${selected.label}. ${selected.text}`
-                      : "Not answered"}
+                    {isTyped
+                      ? question.answer || "Not answered"
+                      : selected
+                        ? `${selected.label}. ${selected.text}`
+                        : "Not answered"}
                   </p>
 
                   <p className="mt-1 text-sm text-gray-700">
                     <span className="font-medium">Correct answer:</span>{" "}
-                    {correct ? `${correct.label}. ${correct.text}` : "-"}
+                    {isTyped
+                      ? mainAnswer
+                      : correct
+                        ? `${correct.label}. ${correct.text}`
+                        : "-"}
                   </p>
+
+                  {otherAnswers.length > 0 && (
+                    <p className="mt-1 text-sm text-gray-700">
+                      <span className="font-medium">Also accepted:</span>{" "}
+                      {otherAnswers.join(", ")}
+                    </p>
+                  )}
 
                   {question.explanation && (
                     <p className="mt-2 text-sm text-gray-600">

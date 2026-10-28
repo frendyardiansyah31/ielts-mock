@@ -1,10 +1,47 @@
-// Pure grading and submission checks for Listening multiple choice.
-// No database access here, so the rules can be tested with a plain script.
+// Pure grading and submission checks for Listening multiple choice and
+// form completion. No database access here, so the rules can be tested
+// with a plain script.
 
+export const MAX_TYPED_ANSWER_LENGTH = 200;
+
+// Same rule as Reading's typed answers (src/lib/summaryCompletion.ts), copied
+// on purpose so Listening does not import Reading code: trim, collapse inner
+// whitespace, ignore case. Punctuation and hyphens are never stripped.
+export function normalizeTypedAnswer(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+// Typed (form completion) questions carry acceptedAnswers; choice questions
+// carry options.
 export type GradableQuestion = {
   id: number;
   options: { label: string; isCorrect: boolean }[];
+  acceptedAnswers?: string[];
 };
+
+// Reads Question.questionData of a form completion field defensively.
+export function readAcceptedAnswers(questionData: unknown): string[] {
+  if (
+    typeof questionData !== "object" ||
+    questionData === null ||
+    Array.isArray(questionData)
+  ) {
+    return [];
+  }
+
+  const { correctAnswer, alternativeAnswers } = questionData as Record<
+    string,
+    unknown
+  >;
+
+  return [
+    correctAnswer,
+    ...(Array.isArray(alternativeAnswers) ? alternativeAnswers : []),
+  ].filter(
+    (answer): answer is string =>
+      typeof answer === "string" && answer.trim() !== "",
+  );
+}
 
 export type SubmittedListeningAnswer = {
   questionId: number;
@@ -24,7 +61,8 @@ export type ListeningGradeResult = {
 };
 
 // A blank answer is stored as unanswered and counts as incorrect.
-// Throws when an answer does not belong to the attempt's test or is not an option label.
+// Throws when an answer does not belong to the attempt's test, is not an option
+// label of a choice question, or is too long for a typed question.
 export function gradeListeningAnswers(
   questions: GradableQuestion[],
   answers: SubmittedListeningAnswer[],
@@ -38,6 +76,35 @@ export function gradeListeningAnswers(
 
     if (!question) {
       throw new Error("Invalid question.");
+    }
+
+    if (question.acceptedAnswers) {
+      const typed = submitted.answer.trim();
+
+      // A blank field is stored as unanswered and counts as incorrect.
+      if (typed === "") {
+        continue;
+      }
+
+      if (typed.length > MAX_TYPED_ANSWER_LENGTH) {
+        throw new Error("Answer is too long.");
+      }
+
+      const normalized = normalizeTypedAnswer(typed);
+      const isTypedCorrect = question.acceptedAnswers.some(
+        (accepted) => normalizeTypedAnswer(accepted) === normalized,
+      );
+
+      if (isTypedCorrect) {
+        correctCount++;
+      }
+
+      graded.push({
+        questionId: submitted.questionId,
+        answer: typed,
+        isCorrect: isTypedCorrect,
+      });
+      continue;
     }
 
     if (submitted.answer === "") {
