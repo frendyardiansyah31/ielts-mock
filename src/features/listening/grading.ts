@@ -19,6 +19,9 @@ export type GradableQuestion = {
   acceptedAnswers?: string[];
   // Choice question with several correct options ("Choose TWO letters").
   multiple?: boolean;
+  // Set for matching items of a group that does not allow an option to be
+  // used twice. Items with the same id belong to the same group.
+  noReuseGroupId?: number;
 };
 
 // Marks a question is worth: one per correct letter for multiple select,
@@ -87,6 +90,7 @@ export function gradeListeningAnswers(
   const questionById = new Map(questions.map((question) => [question.id, question]));
   const graded: GradedAnswer[] = [];
   let correctCount = 0;
+  const usedInGroup = new Set<string>();
 
   for (const submitted of answers) {
     const question = questionById.get(submitted.questionId);
@@ -170,6 +174,16 @@ export function gradeListeningAnswers(
 
     if (!question.options.some((option) => option.label === submitted.answer)) {
       throw new Error("Invalid option selected for this question.");
+    }
+
+    if (question.noReuseGroupId !== undefined) {
+      const usedKey = `${question.noReuseGroupId}:${submitted.answer}`;
+
+      if (usedInGroup.has(usedKey)) {
+        throw new Error("An option can only be used once in this group.");
+      }
+
+      usedInGroup.add(usedKey);
     }
 
     const isCorrect = question.options.some(

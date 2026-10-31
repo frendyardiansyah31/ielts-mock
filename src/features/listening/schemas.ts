@@ -428,3 +428,119 @@ export function validateListeningNoteGroup(
     ? { data: result.data, error: null }
     : { data: null, error: describeIssue(result.error, "answers", "Blank") };
 }
+
+// Matching: a shared list of lettered options and several items to match to
+// them. The options live in group questionData; each item is one Question whose
+// questionData holds the correct option label.
+export const LISTENING_MATCHING_TYPE = "listening_matching";
+
+export const MIN_MATCHING_OPTIONS = 2;
+export const MAX_MATCHING_OPTIONS = 10;
+export const MAX_MATCHING_ITEMS = 20;
+
+export const ListeningMatchingItemSchema = z.object({
+  text: z.string().trim().min(1, "needs an item text").max(300),
+  correctAnswer: z.string().trim().min(1, "needs a correct option"),
+  explanation: z.string().trim().optional(),
+});
+
+export const ListeningMatchingGroupInputSchema = z
+  .object({
+    instructions: z.string().trim().min(1, "Instructions are required."),
+    optionsTitle: z.string().trim().max(200),
+    allowReuse: z.boolean(),
+    sortOrder: z
+      .number()
+      .int("Group order must be a whole number.")
+      .min(1, "Group order must be at least 1."),
+    options: z
+      .array(OptionSchema)
+      .min(MIN_MATCHING_OPTIONS, `Add at least ${MIN_MATCHING_OPTIONS} options.`)
+      .max(MAX_MATCHING_OPTIONS, `Use at most ${MAX_MATCHING_OPTIONS} options.`),
+    items: z
+      .array(ListeningMatchingItemSchema)
+      .min(1, "At least one item is required.")
+      .max(MAX_MATCHING_ITEMS, `Use at most ${MAX_MATCHING_ITEMS} items.`),
+  })
+  .superRefine((group, ctx) => {
+    const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+    const labels = group.options.map((option) => option.label);
+
+    if (new Set(labels).size !== labels.length) {
+      fail("Option labels must be unique.");
+    }
+
+    const unknown = group.items.findIndex(
+      (item) => !labels.includes(item.correctAnswer),
+    );
+
+    if (unknown !== -1) {
+      fail(`Item ${unknown + 1} has a correct option that is not in the list.`);
+    }
+
+    if (!group.allowReuse) {
+      const answers = group.items.map((item) => item.correctAnswer);
+
+      if (new Set(answers).size !== answers.length) {
+        fail(
+          "Two items have the same correct option. Allow options to be used more than once, or change the key.",
+        );
+      }
+    }
+  });
+
+export type ListeningMatchingGroupInput = z.infer<
+  typeof ListeningMatchingGroupInputSchema
+>;
+
+export function validateListeningMatchingGroup(
+  value: unknown,
+): { data: ListeningMatchingGroupInput; error: null } | { data: null; error: string } {
+  const result = ListeningMatchingGroupInputSchema.safeParse(value);
+
+  return result.success
+    ? { data: result.data, error: null }
+    : { data: null, error: describeIssue(result.error, "items", "Item") };
+}
+
+// Reads QuestionGroup.questionData of a matching group defensively.
+export function readMatchingGroupData(questionData: unknown): {
+  optionsTitle: string;
+  allowReuse: boolean;
+  options: { label: string; text: string }[];
+} {
+  const data =
+    typeof questionData === "object" &&
+    questionData !== null &&
+    !Array.isArray(questionData)
+      ? (questionData as Record<string, unknown>)
+      : {};
+
+  const options = Array.isArray(data.options)
+    ? data.options.flatMap((option): { label: string; text: string }[] => {
+        if (typeof option !== "object" || option === null) return [];
+
+        const { label, text } = option as Record<string, unknown>;
+
+        return typeof label === "string" && typeof text === "string"
+          ? [{ label, text }]
+          : [];
+      })
+    : [];
+
+  return {
+    optionsTitle: typeof data.optionsTitle === "string" ? data.optionsTitle : "",
+    allowReuse: data.allowReuse === true,
+    options,
+  };
+}
+
+// The correct option label of a matching item, or "" when missing.
+export function readMatchingCorrectAnswer(questionData: unknown): string {
+  return typeof questionData === "object" &&
+    questionData !== null &&
+    !Array.isArray(questionData) &&
+    typeof (questionData as Record<string, unknown>).correctAnswer === "string"
+    ? ((questionData as Record<string, unknown>).correctAnswer as string)
+    : "";
+}

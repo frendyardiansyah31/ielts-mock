@@ -2,22 +2,27 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import {
   updateListeningFormGroup,
+  updateListeningMatchingGroup,
   updateListeningMcGroup,
   updateListeningMsGroup,
   updateListeningNoteGroup,
 } from "@/features/listening/admin-actions";
 import ListeningFormGroupForm from "@/features/listening/components/ListeningFormGroupForm";
 import ListeningGroupForm from "@/features/listening/components/ListeningGroupForm";
+import ListeningMatchingGroupForm from "@/features/listening/components/ListeningMatchingGroupForm";
 import ListeningMsGroupForm from "@/features/listening/components/ListeningMsGroupForm";
 import ListeningNoteGroupForm from "@/features/listening/components/ListeningNoteGroupForm";
 import { readAcceptedAnswers } from "@/features/listening/grading";
 import { readBlankId, readNoteGroupData } from "@/features/listening/notes";
 import {
   LISTENING_FORM_TYPE,
+  LISTENING_MATCHING_TYPE,
   LISTENING_MC_TYPE,
   LISTENING_MS_TYPE,
   LISTENING_NOTE_TYPE,
   readFormGroupData,
+  readMatchingCorrectAnswer,
+  readMatchingGroupData,
 } from "@/features/listening/schemas";
 
 type EditListeningGroupPageProps = {
@@ -53,6 +58,7 @@ export default async function EditListeningGroupPage({
     (group.type !== LISTENING_MC_TYPE &&
       group.type !== LISTENING_MS_TYPE &&
       group.type !== LISTENING_NOTE_TYPE &&
+      group.type !== LISTENING_MATCHING_TYPE &&
       group.type !== LISTENING_FORM_TYPE)
   ) {
     notFound();
@@ -61,6 +67,8 @@ export default async function EditListeningGroupPage({
   const isForm = group.type === LISTENING_FORM_TYPE;
   const isMultipleSelect = group.type === LISTENING_MS_TYPE;
   const isNote = group.type === LISTENING_NOTE_TYPE;
+  const isMatching = group.type === LISTENING_MATCHING_TYPE;
+  const matchingData = readMatchingGroupData(group.questionData);
   const noteData = readNoteGroupData(group.questionData);
   const formData = readFormGroupData(group.questionData);
 
@@ -117,6 +125,22 @@ export default async function EditListeningGroupPage({
                 explanation: question.explanation ?? "",
               };
             })}
+            submitLabel="Save changes"
+          />
+        ) : isMatching ? (
+          <ListeningMatchingGroupForm
+            action={updateListeningMatchingGroup.bind(null, group.id)}
+            initialInstructions={group.instructions}
+            initialOptionsTitle={matchingData.optionsTitle}
+            initialAllowReuse={matchingData.allowReuse}
+            initialSortOrder={group.sortOrder}
+            initialOptions={matchingData.options}
+            initialItems={group.questions.map((question) => ({
+              key: String(question.id),
+              text: question.questionText,
+              correctAnswer: readMatchingCorrectAnswer(question.questionData),
+              explanation: question.explanation ?? "",
+            }))}
             submitLabel="Save changes"
           />
         ) : isNote ? (

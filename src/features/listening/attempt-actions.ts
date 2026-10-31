@@ -4,7 +4,13 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { SubmittedAnswersSchema } from "@/lib/schemas/attempt";
 import { gradeListeningAnswers, readAcceptedAnswers } from "./grading";
-import { LISTENING_MS_TYPE, isTypedGroupType } from "./schemas";
+import {
+  LISTENING_MATCHING_TYPE,
+  LISTENING_MS_TYPE,
+  isTypedGroupType,
+  readMatchingCorrectAnswer,
+  readMatchingGroupData,
+} from "./schemas";
 import { calculateListeningBandScore } from "./scoring";
 import { LISTENING_MODULE } from "@/lib/examModules";
 
@@ -72,18 +78,32 @@ export async function submitListeningAttempt(
 
   // Only questions of this attempt's own test can be answered.
   const questions = attempt.test.listeningSections.flatMap((section) =>
-    section.questionGroups.flatMap((group) =>
-      group.questions.map((question) => ({
+    section.questionGroups.flatMap((group) => {
+      const matching =
+        group.type === LISTENING_MATCHING_TYPE
+          ? readMatchingGroupData(group.questionData)
+          : null;
+
+      return group.questions.map((question) => ({
         id: question.id,
-        options: question.options,
+        // Matching items share the group's options; the key is the item's
+        // own correctAnswer, never sent to the client.
+        options: matching
+          ? matching.options.map((option) => ({
+              label: option.label,
+              isCorrect:
+                option.label === readMatchingCorrectAnswer(question.questionData),
+            }))
+          : question.options,
+        noReuseGroupId: matching && !matching.allowReuse ? group.id : undefined,
         multiple: group.type === LISTENING_MS_TYPE,
         // Typed answers are graded from the stored key, never from the client.
         acceptedAnswers:
           isTypedGroupType(group.type)
             ? readAcceptedAnswers(question.questionData)
             : undefined,
-      })),
-    ),
+      }));
+    }),
   );
 
   const { graded, correctCount, totalQuestions } = gradeListeningAnswers(

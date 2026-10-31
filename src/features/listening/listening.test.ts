@@ -20,7 +20,10 @@ import {
   isTypedGroupType,
   letterCountWord,
   readFormGroupData,
+  readMatchingCorrectAnswer,
+  readMatchingGroupData,
   validateListeningFormGroup,
+  validateListeningMatchingGroup,
   validateListeningMcGroup,
   validateListeningMsGroup,
   validateListeningNoteGroup,
@@ -753,6 +756,113 @@ test("note blanks are graded as typed answers", () => {
   ]);
   assert.equal(result.correctCount, 1);
   assert.deepEqual(result.graded.map((answer) => answer.isCorrect), [true, false]);
+});
+
+const validMatching = {
+  instructions: "Choose the correct letter next to each question.",
+  optionsTitle: "Facilities",
+  allowReuse: false,
+  sortOrder: 1,
+  options: [
+    { label: "A", text: "Sports centre" },
+    { label: "B", text: "Library" },
+    { label: "C", text: "Student cafe" },
+  ],
+  items: [
+    { text: "James", correctAnswer: "B" },
+    { text: "Sarah", correctAnswer: "A" },
+  ],
+};
+
+test("matching group: valid input passes", () => {
+  const result = validateListeningMatchingGroup(validMatching);
+  assert.equal(result.error, null);
+  assert.equal(result.data?.items.length, 2);
+});
+
+test("matching group: rejects bad options, unknown keys and missing items", () => {
+  assert.ok(validateListeningMatchingGroup({ ...validMatching, options: [validMatching.options[0]] }).error);
+  assert.ok(
+    validateListeningMatchingGroup({
+      ...validMatching,
+      options: [validMatching.options[0], validMatching.options[0]],
+    }).error,
+  );
+  assert.match(
+    validateListeningMatchingGroup({
+      ...validMatching,
+      items: [{ text: "James", correctAnswer: "Z" }],
+    }).error ?? "",
+    /Item 1 has a correct option that is not in the list/,
+  );
+  assert.ok(validateListeningMatchingGroup({ ...validMatching, items: [] }).error);
+  assert.ok(
+    validateListeningMatchingGroup({
+      ...validMatching,
+      items: [{ text: " ", correctAnswer: "A" }],
+    }).error,
+  );
+});
+
+test("matching group: repeated key needs allowReuse", () => {
+  const repeated = {
+    ...validMatching,
+    items: [
+      { text: "James", correctAnswer: "B" },
+      { text: "Sarah", correctAnswer: "B" },
+    ],
+  };
+  assert.match(validateListeningMatchingGroup(repeated).error ?? "", /same correct option/);
+  assert.equal(validateListeningMatchingGroup({ ...repeated, allowReuse: true }).error, null);
+});
+
+test("matching group data is read defensively", () => {
+  assert.deepEqual(readMatchingGroupData(null), { optionsTitle: "", allowReuse: false, options: [] });
+  assert.deepEqual(readMatchingGroupData({ options: [{ label: "A" }, "x", { label: "B", text: "t" }] }).options, [
+    { label: "B", text: "t" },
+  ]);
+  assert.equal(readMatchingCorrectAnswer({ correctAnswer: "B" }), "B");
+  assert.equal(readMatchingCorrectAnswer([]), "");
+});
+
+test("matching items are graded by letter", () => {
+  const options = (correct: string) =>
+    ["A", "B", "C"].map((label) => ({ label, isCorrect: label === correct }));
+  const items = [
+    { id: 50, options: options("B"), noReuseGroupId: 1 },
+    { id: 51, options: options("A"), noReuseGroupId: 1 },
+  ];
+  const result = gradeListeningAnswers(items, [
+    { questionId: 50, answer: "B" },
+    { questionId: 51, answer: "C" },
+  ]);
+  assert.equal(result.correctCount, 1);
+  assert.equal(result.totalQuestions, 2);
+  assert.deepEqual(result.graded.map((answer) => answer.isCorrect), [true, false]);
+});
+
+test("matching: unknown letter and reused letter are rejected", () => {
+  const options = ["A", "B", "C"].map((label) => ({ label, isCorrect: label === "A" }));
+  const noReuse = [
+    { id: 60, options, noReuseGroupId: 2 },
+    { id: 61, options, noReuseGroupId: 2 },
+  ];
+  assert.throws(() => gradeListeningAnswers(noReuse, [{ questionId: 60, answer: "Z" }]), /Invalid option/);
+  assert.throws(
+    () =>
+      gradeListeningAnswers(noReuse, [
+        { questionId: 60, answer: "A" },
+        { questionId: 61, answer: "A" },
+      ]),
+    /only be used once/,
+  );
+
+  const reuse = noReuse.map((item) => ({ ...item, noReuseGroupId: undefined }));
+  const result = gradeListeningAnswers(reuse, [
+    { questionId: 60, answer: "A" },
+    { questionId: 61, answer: "A" },
+  ]);
+  assert.equal(result.correctCount, 2);
 });
 
 console.log(`\n${passed} passed`);

@@ -5,6 +5,7 @@ import ExamTimer from "@/components/exam/ExamTimer";
 import { submitListeningAttempt } from "../attempt-actions";
 import type { ListeningExam } from "../queries";
 import ListeningFormExamGroup from "./ListeningFormExamGroup";
+import ListeningMatchingExamGroup from "./ListeningMatchingExamGroup";
 import ListeningMsExamGroup from "./ListeningMsExamGroup";
 import ListeningNoteExamGroup from "./ListeningNoteExamGroup";
 
@@ -155,6 +156,13 @@ export default function ListeningExamClient({ exam }: ListeningExamClientProps) 
                   group={group}
                   answers={answers}
                   onChange={typeAnswer}
+                  registerRow={registerRow}
+                />
+              ) : group.matching ? (
+                <ListeningMatchingExamGroup
+                  group={group}
+                  answers={answers}
+                  onChange={selectAnswer}
                   registerRow={registerRow}
                 />
               ) : group.multiple ? (

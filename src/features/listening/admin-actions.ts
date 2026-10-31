@@ -5,11 +5,13 @@ import { prisma } from "@/lib/prisma";
 import { LISTENING_MODULE } from "@/lib/examModules";
 import {
   LISTENING_FORM_TYPE,
+  LISTENING_MATCHING_TYPE,
   LISTENING_MC_TYPE,
   LISTENING_MS_TYPE,
   LISTENING_NOTE_TYPE,
   ListeningSectionInputSchema,
   validateListeningFormGroup,
+  validateListeningMatchingGroup,
   validateListeningMcGroup,
   validateListeningMsGroup,
   validateListeningNoteGroup,
@@ -222,8 +224,59 @@ function toFormQuestionCreate(
   };
 }
 
+function parseMatchingGroupForm(formData: FormData) {
+  let options: unknown;
+  let items: unknown;
+
+  try {
+    options = JSON.parse(formData.get("options")?.toString() || "[]");
+    items = JSON.parse(formData.get("items")?.toString() || "[]");
+  } catch {
+    throw new ListeningAdminError("Invalid matching data.");
+  }
+
+  const result = validateListeningMatchingGroup({
+    instructions: formData.get("instructions")?.toString() ?? "",
+    optionsTitle: formData.get("optionsTitle")?.toString() ?? "",
+    allowReuse: formData.get("allowReuse") === "on",
+    sortOrder: Number(formData.get("sortOrder")),
+    options,
+    items,
+  });
+
+  if (result.data === null) {
+    throw new ListeningAdminError(result.error);
+  }
+
+  return result.data;
+}
+
+function toMatchingQuestionCreate(
+  item: ReturnType<typeof parseMatchingGroupForm>["items"][number],
+  index: number,
+) {
+  return {
+    questionText: item.text,
+    explanation: item.explanation || null,
+    sortOrder: index + 1,
+    // The key lives only here; the shared options are on the group.
+    questionData: { correctAnswer: item.correctAnswer },
+  };
+}
+
+function toMatchingGroupData(
+  input: ReturnType<typeof parseMatchingGroupForm>,
+) {
+  return {
+    optionsTitle: input.optionsTitle,
+    allowReuse: input.allowReuse,
+    options: input.options,
+  };
+}
+
 type QuestionCreate =
   | ReturnType<typeof toQuestionCreate>
+  | ReturnType<typeof toMatchingQuestionCreate>
   | ReturnType<typeof toMsQuestionCreate>
   | ReturnType<typeof toFormQuestionCreate>
   | ReturnType<typeof toNoteQuestionCreate>;
@@ -235,6 +288,7 @@ type GroupWrite = {
   // Group-level data, such as the form title. Omitted for multiple choice.
   questionData?:
     | { formTitle: string; wordLimit: string }
+    | ReturnType<typeof toMatchingGroupData>
     | {
         title: string;
         wordLimit: string;
@@ -564,6 +618,50 @@ export async function updateListeningFormGroup(
     return { success: true, message: "Form completion group updated successfully." };
   } catch (error) {
     return failure(error, "Failed to update form completion group. Please try again.");
+  }
+}
+
+export async function createListeningMatchingGroup(
+  sectionId: number,
+  _previousState: ListeningActionState,
+  formData: FormData,
+): Promise<ListeningActionState> {
+  try {
+    const input = parseMatchingGroupForm(formData);
+
+    await createGroup(sectionId, {
+      type: LISTENING_MATCHING_TYPE,
+      instructions: input.instructions,
+      sortOrder: input.sortOrder,
+      questionData: toMatchingGroupData(input),
+      questions: input.items.map(toMatchingQuestionCreate),
+    });
+
+    return { success: true, message: "Matching group created successfully." };
+  } catch (error) {
+    return failure(error, "Failed to create matching group. Please try again.");
+  }
+}
+
+export async function updateListeningMatchingGroup(
+  groupId: number,
+  _previousState: ListeningActionState,
+  formData: FormData,
+): Promise<ListeningActionState> {
+  try {
+    const input = parseMatchingGroupForm(formData);
+
+    await updateGroup(groupId, {
+      type: LISTENING_MATCHING_TYPE,
+      instructions: input.instructions,
+      sortOrder: input.sortOrder,
+      questionData: toMatchingGroupData(input),
+      questions: input.items.map(toMatchingQuestionCreate),
+    });
+
+    return { success: true, message: "Matching group updated successfully." };
+  } catch (error) {
+    return failure(error, "Failed to update matching group. Please try again.");
   }
 }
 

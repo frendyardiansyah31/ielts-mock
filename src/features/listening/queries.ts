@@ -3,10 +3,13 @@ import { LISTENING_MODULE } from "@/lib/examModules";
 import { questionMarks, readAcceptedAnswers } from "./grading";
 import {
   LISTENING_FORM_TYPE,
+  LISTENING_MATCHING_TYPE,
   LISTENING_MS_TYPE,
   LISTENING_NOTE_TYPE,
   isTypedGroupType,
   readFormGroupData,
+  readMatchingCorrectAnswer,
+  readMatchingGroupData,
 } from "./schemas";
 import { maskBlanks, readNoteGroupData, splitNoteLine } from "./notes";
 
@@ -35,6 +38,8 @@ export type ListeningExamGroup = {
   // Set for form completion groups; each question's text is the field label.
   form: { title: string; wordLimit: string } | null;
   multiple: boolean;
+  // Set for matching groups: the shared options are on each question.
+  matching: { title: string; allowReuse: boolean } | null;
   // Set for note completion groups.
   note: {
     title: string;
@@ -137,6 +142,10 @@ export async function getListeningExam(
             : null;
 
         const multiple = group.type === LISTENING_MS_TYPE;
+        const matching =
+          group.type === LISTENING_MATCHING_TYPE
+            ? readMatchingGroupData(group.questionData)
+            : null;
 
         const questions = group.questions.map((question) => {
           const marks = questionMarks({ options: question.options, multiple });
@@ -153,10 +162,12 @@ export async function getListeningExam(
               group.type === LISTENING_NOTE_TYPE
                 ? maskBlanks(question.questionText)
                 : question.questionText,
-            options: question.options.map((option) => ({
-              label: option.label,
-              text: option.optionText,
-            })),
+            options: matching
+              ? matching.options
+              : question.options.map((option) => ({
+                  label: option.label,
+                  text: option.optionText,
+                })),
           };
         });
 
@@ -174,6 +185,10 @@ export async function getListeningExam(
           instructions: group.instructions,
           form: form && { title: form.formTitle, wordLimit: form.wordLimit },
           multiple,
+          matching: matching && {
+            title: matching.optionsTitle,
+            allowReuse: matching.allowReuse,
+          },
           note: noteData && {
             title: noteData.title,
             wordLimit: noteData.wordLimit,
@@ -281,6 +296,11 @@ export async function getListeningResult(
       for (const question of group.questions) {
         const saved = answerByQuestionId.get(question.id);
         const multiple = group.type === LISTENING_MS_TYPE;
+        const matchingOptions =
+          group.type === LISTENING_MATCHING_TYPE
+            ? readMatchingGroupData(group.questionData).options
+            : null;
+        const matchingAnswer = readMatchingCorrectAnswer(question.questionData);
         const maxMarks = questionMarks({ options: question.options, multiple });
         const number = nextNumber;
         const answer = typeof saved?.answer === "string" ? saved.answer : null;
@@ -307,11 +327,17 @@ export async function getListeningResult(
               ? maskBlanks(question.questionText)
               : question.questionText,
           sectionTitle: section.title,
-          options: question.options.map((option) => ({
-            label: option.label,
-            text: option.optionText,
-            isCorrect: option.isCorrect,
-          })),
+          options: matchingOptions
+            ? matchingOptions.map((option) => ({
+                label: option.label,
+                text: option.text,
+                isCorrect: option.label === matchingAnswer,
+              }))
+            : question.options.map((option) => ({
+                label: option.label,
+                text: option.optionText,
+                isCorrect: option.isCorrect,
+              })),
           acceptedAnswers: isTypedGroupType(group.type)
             ? readAcceptedAnswers(question.questionData)
             : [],

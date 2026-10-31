@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import {
   createListeningFormGroup,
+  createListeningMatchingGroup,
   createListeningMcGroup,
   createListeningMsGroup,
   createListeningNoteGroup,
@@ -12,10 +13,15 @@ import {
 import ListeningDeleteButton from "@/features/listening/components/ListeningDeleteButton";
 import ListeningFormGroupForm from "@/features/listening/components/ListeningFormGroupForm";
 import ListeningGroupForm from "@/features/listening/components/ListeningGroupForm";
+import ListeningMatchingGroupForm from "@/features/listening/components/ListeningMatchingGroupForm";
 import ListeningMsGroupForm from "@/features/listening/components/ListeningMsGroupForm";
 import ListeningNoteGroupForm from "@/features/listening/components/ListeningNoteGroupForm";
 import { readAcceptedAnswers } from "@/features/listening/grading";
-import { DEFAULT_FORM_WORD_LIMIT } from "@/features/listening/schemas";
+import {
+  DEFAULT_FORM_WORD_LIMIT,
+  LISTENING_MATCHING_TYPE,
+  readMatchingCorrectAnswer,
+} from "@/features/listening/schemas";
 import ListeningSectionForm from "@/features/listening/components/ListeningSectionForm";
 
 type ListeningSectionPageProps = {
@@ -108,7 +114,7 @@ export default async function ListeningSectionPage({
             Question Groups
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Multiple choice, multiple select, form completion and note completion.
+            Multiple choice, multiple select, matching, form completion and note completion.
           </p>
         </div>
 
@@ -155,6 +161,11 @@ export default async function ListeningSectionPage({
                         <p className="text-sm font-medium text-gray-900">
                           {question.sortOrder}. {question.questionText}
                         </p>
+                        {group.type === LISTENING_MATCHING_TYPE && (
+                          <p className="mt-2 text-sm text-gray-600">
+                            {readMatchingCorrectAnswer(question.questionData)} ✓
+                          </p>
+                        )}
                         {readAcceptedAnswers(question.questionData).length > 0 && (
                           <p className="mt-2 text-sm text-gray-600">
                             {readAcceptedAnswers(question.questionData).join(" / ")} ✓
@@ -200,6 +211,18 @@ export default async function ListeningSectionPage({
         <ListeningMsGroupForm
           key={nextGroupOrder}
           action={createListeningMsGroup.bind(null, section.id)}
+          initialSortOrder={nextGroupOrder}
+          submitLabel="Create group"
+        />
+      </section>
+
+      <section className="mt-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h2 className="mb-4 text-base font-semibold text-gray-900">
+          Add matching group
+        </h2>
+        <ListeningMatchingGroupForm
+          key={nextGroupOrder}
+          action={createListeningMatchingGroup.bind(null, section.id)}
           initialSortOrder={nextGroupOrder}
           submitLabel="Create group"
         />
