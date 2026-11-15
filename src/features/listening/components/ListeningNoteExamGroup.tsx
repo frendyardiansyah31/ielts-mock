@@ -1,7 +1,7 @@
 "use client";
 
-import { MAX_TYPED_ANSWER_LENGTH } from "../grading";
 import type { ListeningExamGroup } from "../queries";
+import { BULLET, QuestionInput, SECTION_HEADING } from "./carbon";
 
 type ListeningNoteExamGroupProps = {
   group: ListeningExamGroup;
@@ -23,59 +23,45 @@ export default function ListeningNoteExamGroup({
   }
 
   return (
-    <div className="mt-5 rounded-lg border border-gray-200 bg-gray-50 p-4 sm:p-5">
+    <div>
       {group.note.title && (
-        <h2 className="border-b border-gray-200 pb-3 text-center text-sm font-bold uppercase tracking-wide text-gray-900">
-          {group.note.title}
-        </h2>
+        <div className="mb-6 border-b border-[#e0e0e0] pb-4 text-center">
+          <h1 className="text-lg font-bold uppercase tracking-wider text-[#161616] md:text-xl">
+            {group.note.title}
+          </h1>
+        </div>
       )}
 
-      <div className="mt-4 space-y-5">
-        {group.note.sections.map((section, sectionIndex) => (
-          <div key={sectionIndex}>
-            {section.heading && (
-              <h3 className="text-sm font-semibold text-gray-900">
-                {section.heading}
-              </h3>
-            )}
+      {group.note.sections.map((section, sectionIndex) => (
+        <div key={sectionIndex} className="mb-6 space-y-4 last:mb-0">
+          {section.heading && <h2 className={SECTION_HEADING}>{section.heading}</h2>}
 
-            <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-8 text-gray-800">
-              {section.lines.map((line, lineIndex) => (
-                <li key={lineIndex}>
-                  {line.map((segment, segmentIndex) =>
-                    segment.type === "text" ? (
-                      <span key={segmentIndex}>{segment.value}</span>
-                    ) : (
-                      <span
-                        key={segmentIndex}
-                        ref={(node) => registerRow(segment.questionId, node)}
-                        className="mx-1 inline-flex items-center gap-1 align-middle"
-                      >
-                        <span className="text-xs font-semibold text-gray-500">
-                          {segment.number}
-                        </span>
-                        <input
-                          type="text"
-                          value={answers[segment.questionId] ?? ""}
-                          onChange={(event) =>
-                            onChange(segment.questionId, event.target.value)
-                          }
-                          maxLength={MAX_TYPED_ANSWER_LENGTH}
-                          autoComplete="off"
-                          autoCapitalize="off"
-                          spellCheck={false}
-                          aria-label={`Answer for question ${segment.number}`}
-                          className="w-32 rounded-md border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900 outline-none focus:border-gray-900 sm:w-40"
-                        />
-                      </span>
-                    ),
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+          <ul className="space-y-3.5 pl-2 text-sm text-[#161616]">
+            {section.lines.map((line, lineIndex) => (
+              <li key={lineIndex} className="flex flex-wrap items-center gap-2">
+                {BULLET}
+                {line.map((segment, segmentIndex) =>
+                  segment.type === "text" ? (
+                    <span key={segmentIndex}>{segment.value}</span>
+                  ) : (
+                    <span
+                      key={segmentIndex}
+                      data-qid={segment.questionId}
+                      ref={(node) => registerRow(segment.questionId, node)}
+                    >
+                      <QuestionInput
+                        number={segment.number}
+                        value={answers[segment.questionId] ?? ""}
+                        onChange={(value) => onChange(segment.questionId, value)}
+                      />
+                    </span>
+                  ),
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }

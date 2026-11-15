@@ -1,12 +1,13 @@
 "use client";
 
 import type { ListeningExamGroup } from "../queries";
+import { BULLET, MONO, NumberBadge } from "./carbon";
 
 type ListeningMatchingExamGroupProps = {
   group: ListeningExamGroup;
   answers: Record<number, string>;
   onChange: (questionId: number, value: string) => void;
-  registerRow: (questionId: number, node: HTMLDivElement | null) => void;
+  registerRow: (questionId: number, node: HTMLElement | null) => void;
 };
 
 // The option list is shown once, then one dropdown per item. The answer is the
@@ -21,28 +22,29 @@ export default function ListeningMatchingExamGroup({
   const allowReuse = group.matching?.allowReuse ?? false;
 
   return (
-    <div className="mt-5 space-y-6">
-      <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+    <div className="space-y-6">
+      <div className="border border-[#e0e0e0] bg-[#f4f4f4] p-4">
         {group.matching?.title && (
-          <p className="text-sm font-semibold text-gray-900">
+          <p className="text-sm font-bold uppercase tracking-wider text-[#161616]">
             {group.matching.title}
           </p>
         )}
-        <ul className="mt-2 space-y-1 text-sm text-gray-800">
+        <ul className="mt-2 space-y-1 text-sm text-[#161616]">
           {options.map((option) => (
             <li key={option.label}>
-              <span className="font-semibold">{option.label}</span> {option.text}
+              <span className={`${MONO} font-semibold`}>{option.label}</span>{" "}
+              {option.text}
             </li>
           ))}
         </ul>
         {allowReuse && (
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-[#6f6f6f]">
             You may use any letter more than once.
           </p>
         )}
       </div>
 
-      <div className="space-y-3">
+      <ul className="space-y-3.5 pl-2 text-sm text-[#161616]">
         {group.questions.map((question) => {
           const takenByOthers = new Set(
             group.questions
@@ -52,39 +54,38 @@ export default function ListeningMatchingExamGroup({
           );
 
           return (
-            <div
+            <li
               key={question.id}
+              data-qid={question.id}
               ref={(node) => registerRow(question.id, node)}
-              className="flex items-center justify-between gap-4"
+              className="flex flex-wrap items-center gap-2"
             >
-              <label
-                htmlFor={`matching-${question.id}`}
-                className="text-sm font-medium text-gray-900"
-              >
-                {question.number}. {question.text}
-              </label>
-
-              <select
-                id={`matching-${question.id}`}
-                value={answers[question.id] ?? ""}
-                onChange={(event) => onChange(question.id, event.target.value)}
-                className="w-28 rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-900"
-              >
-                <option value="">Choose</option>
-                {options.map((option) => (
-                  <option
-                    key={option.label}
-                    value={option.label}
-                    disabled={!allowReuse && takenByOthers.has(option.label)}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+              {BULLET}
+              <span>{question.text}</span>
+              <div className="inline-flex items-center space-x-1.5">
+                <NumberBadge>{question.number}</NumberBadge>
+                <select
+                  aria-label={`Question ${question.number}`}
+                  value={answers[question.id] ?? ""}
+                  onChange={(event) => onChange(question.id, event.target.value)}
+                  className="h-8 w-28 border border-[#8d8d8d] bg-[#f4f4f4] px-2 text-sm text-[#161616] focus:border-transparent focus:bg-white focus:outline-2 focus:-outline-offset-2 focus:outline-[#0f62fe]"
+                >
+                  <option value="">Choose</option>
+                  {options.map((option) => (
+                    <option
+                      key={option.label}
+                      value={option.label}
+                      disabled={!allowReuse && takenByOthers.has(option.label)}
+                    >
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }

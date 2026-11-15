@@ -2,12 +2,13 @@
 
 import { letterCountWord } from "../schemas";
 import type { ListeningExamGroup } from "../queries";
+import { MONO } from "./carbon";
 
 type ListeningMsExamGroupProps = {
   group: ListeningExamGroup;
   answers: Record<number, string>;
   onChange: (questionId: number, value: string) => void;
-  registerRow: (questionId: number, node: HTMLDivElement | null) => void;
+  registerRow: (questionId: number, node: HTMLElement | null) => void;
 };
 
 // Checkbox list per question. The answer is the chosen letters as "A,C".
@@ -19,7 +20,7 @@ export default function ListeningMsExamGroup({
   registerRow,
 }: ListeningMsExamGroupProps) {
   return (
-    <div className="mt-5 space-y-6">
+    <div className="space-y-8">
       {group.questions.map((question) => {
         const allowed = question.selectCount ?? 0;
         const selected = answers[question.id]
@@ -39,12 +40,21 @@ export default function ListeningMsExamGroup({
         }
 
         return (
-          <div key={question.id} ref={(node) => registerRow(question.id, node)}>
+          <div
+            key={question.id}
+            data-qid={question.id}
+            ref={(node) => registerRow(question.id, node)}
+          >
             <fieldset>
-              <legend className="text-sm font-medium text-gray-900">
-                {range}. {question.text}
+              <legend className="flex items-center gap-2 text-sm font-medium text-[#161616]">
+                <span
+                  className={`border border-[#8d8d8d] bg-[#f4f4f4] px-2 py-1 ${MONO} text-xs font-semibold`}
+                >
+                  {range}
+                </span>
+                <span>{question.text}</span>
               </legend>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-2 text-xs text-[#6f6f6f]">
                 Choose {letterCountWord(allowed)} letters.
               </p>
 
@@ -56,12 +66,12 @@ export default function ListeningMsExamGroup({
                   return (
                     <label
                       key={option.label}
-                      className={`flex items-start gap-3 rounded-lg border px-4 py-2.5 text-sm transition ${
+                      className={`flex items-start gap-3 border px-4 py-2.5 text-sm ${
                         checked
-                          ? "cursor-pointer border-gray-900 bg-gray-900 text-white"
+                          ? "cursor-pointer border-[#0f62fe] bg-[#f4f4f4] text-[#161616]"
                           : locked
-                            ? "cursor-not-allowed border-gray-200 bg-gray-50 text-gray-400"
-                            : "cursor-pointer border-gray-200 bg-white text-gray-800 hover:border-gray-400"
+                            ? "cursor-not-allowed border-[#e0e0e0] bg-[#f4f4f4] text-[#8d8d8d]"
+                            : "cursor-pointer border-[#e0e0e0] bg-white text-[#161616] hover:border-[#8d8d8d]"
                       }`}
                     >
                       <input
@@ -69,10 +79,10 @@ export default function ListeningMsExamGroup({
                         checked={checked}
                         disabled={locked}
                         onChange={() => toggle(option.label)}
-                        className="mt-0.5"
+                        className="mt-0.5 h-4 w-4 accent-[#0f62fe]"
                       />
                       <span>
-                        <span className="font-semibold">{option.label}</span>{" "}
+                        <span className={`${MONO} font-semibold`}>{option.label}</span>{" "}
                         {option.text}
                       </span>
                     </label>
@@ -83,8 +93,8 @@ export default function ListeningMsExamGroup({
 
             <p
               aria-live="polite"
-              className={`mt-2 text-xs ${
-                selected.length === allowed ? "text-gray-500" : "text-amber-600"
+              className={`mt-2 ${MONO} text-xs ${
+                selected.length === allowed ? "text-[#6f6f6f]" : "text-[#8e6a00]"
               }`}
             >
               {selected.length} of {allowed} selected

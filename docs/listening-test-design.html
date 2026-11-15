@@ -1,0 +1,1220 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>IELTS Computer-Delivered Test - Listening Section 1</title>
+    <!-- Tailwind CSS CDN with Forms & Container Queries -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Google Fonts: IBM Plex Sans & IBM Plex Mono -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tailwind Configuration for IBM Carbon v11 -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"IBM Plex Sans"', "sans-serif"],
+              mono: ['"IBM Plex Mono"', "monospace"],
+            },
+            colors: {
+              carbon: {
+                canvas: "#ffffff",
+                layer01: "#f4f4f4",
+                layer02: "#ffffff",
+                borderSubtle: "#e0e0e0",
+                borderStrong: "#8d8d8d",
+                borderInteractive: "#0f62fe",
+                textPrimary: "#161616",
+                textSecondary: "#525252",
+                textHelper: "#6f6f6f",
+                blue60: "#0f62fe",
+                blue70: "#0353e9",
+                gray80: "#393939",
+                gray90: "#262626",
+                gray100: "#161616",
+                warning: "#f1c21b",
+                danger: "#da1e28",
+                supportInfo: "#0043ce",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <!-- Custom CSS for strict Carbon styling -->
+    <style data-purpose="carbon-resets">
+      /* Strict Carbon v11 Geometry */
+      * {
+        border-radius: 0px !important;
+        box-shadow: none !important;
+      }
+
+      /* Scrollbar styling for Carbon design */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f4f4f4;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #8d8d8d;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #525252;
+      }
+
+      /* IBM Carbon Input focus underline */
+      .carbon-text-input:focus {
+        outline: 2px solid #0f62fe;
+        outline-offset: -2px;
+        border-color: transparent;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-carbon-canvas text-carbon-textPrimary font-sans antialiased h-screen w-screen overflow-hidden flex flex-col select-none"
+  >
+    <!-- BEGIN: TopExamHeader -->
+    <header
+      class="h-12 bg-carbon-gray100 text-white flex items-center justify-between px-4 z-20 border-b border-carbon-gray80 flex-shrink-0"
+      data-purpose="exam-top-bar"
+    >
+      <!-- Left Section: Test Title & Candidate Details -->
+      <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-2">
+          <span
+            class="font-bold tracking-wider text-xs bg-carbon-blue60 text-white px-2 py-0.5 uppercase"
+            >IELTS</span
+          >
+        </div>
+        <div class="text-xs text-gray-300"></div>
+        <div
+          class="text-xs text-gray-400 hidden md:flex items-center space-x-1"
+        ></div>
+      </div>
+      <!-- Center Section: High-Visibility Countdown Clock -->
+      <!-- Right Section: Audio / Text Controls & Submission -->
+      <div class="flex items-center space-x-2">
+        <!-- Font Size Adjustment -->
+        <div class="flex border border-carbon-gray80 bg-carbon-gray90 text-xs">
+          <button
+            class="px-2 py-1 hover:bg-carbon-gray80 text-gray-300 text-[11px] font-mono border-r border-carbon-gray80"
+            title="Decrease font size"
+          >
+            A−
+          </button>
+          <button
+            class="px-2 py-1 hover:bg-carbon-gray80 text-gray-300 text-[11px] font-mono"
+            title="Increase font size"
+          >
+            A+
+          </button>
+        </div>
+        <!-- Help / Review Dropdown -->
+        <button
+          class="h-8 px-3 text-xs bg-carbon-gray90 border border-carbon-gray80 hover:bg-carbon-gray80 text-gray-200 flex items-center space-x-1 transition-colors"
+        >
+          <svg
+            class="w-3.5 h-3.5 fill-current text-gray-400"
+            viewbox="0 0 16 16"
+          >
+            <path
+              d="M8 1a7 7 0 1 0 7 7A7 7 0 0 0 8 1zm0 12.5A5.5 5.5 0 1 1 13.5 8 5.51 5.51 0 0 1 8 13.5zM8 4.25a2.25 2.25 0 0 0-2.25 2.25h1.25a1 1 0 1 1 1.7.71l-.64.63A1.88 1.88 0 0 0 7.5 9.17V10h1.25v-.83a.62.62 0 0 1 .18-.44l.65-.65A2.25 2.25 0 0 0 8 4.25zM7.38 11.25h1.25v1.25H7.38z"
+            ></path>
+          </svg>
+          <span class="hidden sm:inline">Help</span>
+        </button>
+        <!-- Primary Submit Action -->
+        <button
+          class="h-8 px-4 bg-carbon-blue60 hover:bg-carbon-blue70 text-white text-xs font-semibold tracking-wide uppercase transition-colors flex items-center space-x-1.5"
+          data-purpose="submit-exam-button"
+        >
+          <span>Finish test</span>
+          <svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 16 16">
+            <path
+              d="M9.3 3.3L8.6 4l3.6 3.6H1v1h11.2L8.6 12.2l.7.7L14 8z"
+            ></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+    <!-- END: TopExamHeader -->
+    <!-- BEGIN: AudioControllerBar -->
+    <section
+      class="bg-carbon-layer01 border-b border-carbon-borderSubtle px-4 py-2 flex items-center justify-between flex-shrink-0"
+      data-purpose="carbon-audio-player"
+    >
+      <div class="max-w-5xl w-full mx-auto flex items-center space-x-4">
+        <!-- Audio Section Indicator -->
+        <div class="flex items-center space-x-2">
+          <span
+            class="inline-block w-2.5 h-2.5 bg-carbon-blue60 animate-pulse"
+          ></span>
+          <span
+            class="text-xs font-semibold uppercase tracking-wider text-carbon-textPrimary font-mono"
+            >Audio Track 1</span
+          >
+          <span
+            class="text-xs text-carbon-textHelper bg-carbon-canvas border border-carbon-borderSubtle px-1.5 py-0.5 font-mono text-[10px]"
+            >Plays once</span
+          >
+        </div>
+        <!-- Play / Pause Icon Button (Carbon style 32x32) -->
+        <button
+          aria-label="Pause Audio"
+          class="w-8 h-8 bg-carbon-canvas border border-carbon-borderStrong hover:bg-carbon-borderSubtle flex items-center justify-center text-carbon-textPrimary transition-colors flex-shrink-0"
+        >
+          <svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 16 16">
+            <path d="M5 3h2v10H5zm4 0h2v10H9z"></path>
+          </svg>
+        </button>
+        <!-- Scrubbing / Playback Track Slider -->
+        <div class="flex-grow flex items-center space-x-3">
+          <span class="font-mono text-xs text-carbon-textPrimary font-medium"
+            >0:02</span
+          >
+          <div
+            class="relative w-full h-2 bg-carbon-borderSubtle cursor-pointer flex items-center"
+          >
+            <div class="h-full bg-carbon-blue60" style="width: 1.2%"></div>
+            <div
+              class="w-3 h-3 bg-carbon-blue60 -ml-1 border-2 border-white"
+            ></div>
+          </div>
+          <span class="font-mono text-xs text-carbon-textSecondary">7:39</span>
+        </div>
+        <!-- Audio Volume Tool -->
+        <div class="hidden sm:flex items-center space-x-2 flex-shrink-0">
+          <button
+            aria-label="Mute Audio"
+            class="w-7 h-7 flex items-center justify-center text-carbon-textSecondary hover:text-carbon-textPrimary"
+          >
+            <svg class="w-4 h-4 fill-current" viewbox="0 0 16 16">
+              <path
+                d="M8 2.5L4.5 5.5H1v5h3.5L8 13.5v-11zm1.5 2.5v1.2c1 .5 1.5 1.4 1.5 2.3s-.5 1.8-1.5 2.3V12c1.7-.6 2.5-2 2.5-3.5s-.8-2.9-2.5-3.5z"
+              ></path>
+            </svg>
+          </button>
+          <div class="w-16 h-1.5 bg-carbon-borderSubtle flex items-center">
+            <div class="h-full bg-carbon-textPrimary" style="width: 80%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- END: AudioControllerBar -->
+    <!-- BEGIN: MainContentArea -->
+    <main
+      class="flex-1 overflow-y-auto bg-carbon-canvas p-4 md:p-6"
+      data-purpose="exam-viewport"
+    >
+      <div class="max-w-4xl mx-auto space-y-6 pb-12">
+        <!-- Carbon Inline Notification: Instruction Header -->
+        <div
+          class="bg-carbon-layer01 border-l-4 border-carbon-supportInfo border-t border-r border-b border-carbon-borderSubtle p-4"
+          data-purpose="exam-instructions"
+        >
+          <div class="flex items-start">
+            <div class="flex-shrink-0 mr-3 mt-0.5">
+              <svg
+                class="w-5 h-5 text-carbon-supportInfo fill-current"
+                viewbox="0 0 16 16"
+              >
+                <path
+                  d="M8 1a7 7 0 1 0 7 7A7 7 0 0 0 8 1zm0 12.6A5.6 5.6 0 1 1 13.6 8 5.6 5.6 0 0 1 8 13.6zM7.3 4.2h1.4v1.4H7.3zm0 2.8h1.4v4.8H7.3z"
+                ></path>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <h2
+                class="text-sm font-semibold text-carbon-textPrimary uppercase tracking-wide"
+              >
+                Questions 1 – 10
+              </h2>
+              <p class="text-sm text-carbon-textPrimary font-normal">
+                Complete the notes below. Write
+                <strong class="font-semibold text-carbon-textPrimary"
+                  >NO MORE THAN THREE WORDS AND/OR A NUMBER</strong
+                >
+                for each answer.
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- IELTS Question Paper Container -->
+        <div
+          class="bg-carbon-canvas border border-carbon-borderSubtle p-6 md:p-8"
+          data-purpose="questions-worksheet"
+        >
+          <!-- Document Header -->
+          <div
+            class="border-b border-carbon-borderSubtle pb-4 mb-6 text-center"
+          >
+            <h1
+              class="text-lg md:text-xl font-bold tracking-wider text-carbon-textPrimary uppercase font-sans"
+            >
+              Job Enquiry
+            </h1>
+          </div>
+          <!-- Section: General -->
+          <div class="space-y-4 mb-6">
+            <h2
+              class="text-sm font-bold uppercase tracking-wider text-carbon-textPrimary border-b border-carbon-borderSubtle pb-1"
+            >
+              General
+            </h2>
+            <ul class="space-y-3.5 pl-2 text-sm text-carbon-textPrimary">
+              <li class="flex items-start">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span class="text-carbon-textSecondary">
+                  Example: Work at:
+                  <strong class="text-carbon-textPrimary font-medium"
+                    >a restaurant</strong
+                  >
+                </span>
+              </li>
+              <!-- Question 1 -->
+              <li class="flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span>Type of work:</span>
+                <div
+                  class="inline-flex items-center space-x-1.5"
+                  data-purpose="question-input-group"
+                >
+                  <span
+                    class="bg-carbon-layer01 border border-carbon-borderStrong text-carbon-textPrimary font-mono text-xs px-2 py-1 font-semibold"
+                    >1</span
+                  >
+                  <input
+                    aria-label="Question 1"
+                    class="carbon-text-input h-8 w-44 md:w-56 bg-carbon-layer01 border border-carbon-borderStrong px-2 text-sm text-carbon-textPrimary font-sans placeholder-transparent focus:bg-white"
+                    placeholder="Answer 1"
+                    type="text"
+                  />
+                </div>
+              </li>
+              <li class="flex items-start">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span
+                  >Number of hours per week:
+                  <span class="font-medium text-carbon-textPrimary"
+                    >12 hours</span
+                  ></span
+                >
+              </li>
+              <li class="flex items-start">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span>Would need work permit</span>
+              </li>
+              <!-- Question 2 / Branch -->
+              <li class="flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span>Work in the:</span>
+                <div
+                  class="inline-flex items-center space-x-1.5"
+                  data-purpose="question-input-group"
+                >
+                  <span
+                    class="bg-carbon-layer01 border border-carbon-borderStrong text-carbon-textPrimary font-mono text-xs px-2 py-1 font-semibold"
+                    >2</span
+                  >
+                  <input
+                    aria-label="Question 2"
+                    class="carbon-text-input h-8 w-44 md:w-56 bg-carbon-layer01 border border-carbon-borderStrong px-2 text-sm text-carbon-textPrimary font-sans placeholder-transparent focus:bg-white"
+                    placeholder="Answer 2"
+                    type="text"
+                  />
+                </div>
+                <span>branch</span>
+              </li>
+              <!-- Question 3 / Question 4 Pay -->
+              <li class="flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span>Pay: £</span>
+                <div
+                  class="inline-flex items-center space-x-1.5"
+                  data-purpose="question-input-group"
+                >
+                  <span
+                    class="bg-carbon-layer01 border border-carbon-borderStrong text-carbon-textPrimary font-mono text-xs px-2 py-1 font-semibold"
+                    >3</span
+                  >
+                  <input
+                    aria-label="Question 3"
+                    class="carbon-text-input h-8 w-28 md:w-36 bg-carbon-layer01 border border-carbon-borderStrong px-2 text-sm text-carbon-textPrimary font-sans placeholder-transparent focus:bg-white"
+                    placeholder="Answer 3"
+                    type="text"
+                  />
+                </div>
+                <span>an hour</span>
+              </li>
+            </ul>
+          </div>
+          <!-- Section: Extra benefits -->
+          <div class="space-y-4 mb-6">
+            <h2
+              class="text-sm font-bold uppercase tracking-wider text-carbon-textPrimary border-b border-carbon-borderSubtle pb-1"
+            >
+              Extra benefits
+            </h2>
+            <ul class="space-y-3.5 pl-2 text-sm text-carbon-textPrimary">
+              <li class="flex items-start">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span>a free dinner</span>
+              </li>
+              <!-- Question 4 -->
+              <li class="flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span>extra pay when you work on</span>
+                <div
+                  class="inline-flex items-center space-x-1.5"
+                  data-purpose="question-input-group"
+                >
+                  <span
+                    class="bg-carbon-layer01 border border-carbon-borderStrong text-carbon-textPrimary font-mono text-xs px-2 py-1 font-semibold"
+                    >4</span
+                  >
+                  <input
+                    aria-label="Question 4"
+                    class="carbon-text-input h-8 w-44 md:w-56 bg-carbon-layer01 border border-carbon-borderStrong px-2 text-sm text-carbon-textPrimary font-sans placeholder-transparent focus:bg-white"
+                    placeholder="Answer 4"
+                    type="text"
+                  />
+                </div>
+              </li>
+              <!-- Question 5 -->
+              <li class="flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span>transport home when you work</span>
+                <div
+                  class="inline-flex items-center space-x-1.5"
+                  data-purpose="question-input-group"
+                >
+                  <span
+                    class="bg-carbon-layer01 border border-carbon-borderStrong text-carbon-textPrimary font-mono text-xs px-2 py-1 font-semibold"
+                    >5</span
+                  >
+                  <input
+                    aria-label="Question 5"
+                    class="carbon-text-input h-8 w-44 md:w-56 bg-carbon-layer01 border border-carbon-borderStrong px-2 text-sm text-carbon-textPrimary font-sans placeholder-transparent focus:bg-white"
+                    placeholder="Answer 5"
+                    type="text"
+                  />
+                </div>
+              </li>
+            </ul>
+          </div>
+          <!-- Section: Qualities required -->
+          <div class="space-y-4 mb-6">
+            <h2
+              class="text-sm font-bold uppercase tracking-wider text-carbon-textPrimary border-b border-carbon-borderSubtle pb-1"
+            >
+              Qualities required
+            </h2>
+            <ul class="space-y-3.5 pl-2 text-sm text-carbon-textPrimary">
+              <!-- Question 6 -->
+              <li class="flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <div
+                  class="inline-flex items-center space-x-1.5"
+                  data-purpose="question-input-group"
+                >
+                  <span
+                    class="bg-carbon-layer01 border border-carbon-borderStrong text-carbon-textPrimary font-mono text-xs px-2 py-1 font-semibold"
+                    >6</span
+                  >
+                  <input
+                    aria-label="Question 6"
+                    class="carbon-text-input h-8 w-48 md:w-64 bg-carbon-layer01 border border-carbon-borderStrong px-2 text-sm text-carbon-textPrimary font-sans placeholder-transparent focus:bg-white"
+                    placeholder="Answer 6"
+                    type="text"
+                  />
+                </div>
+              </li>
+              <!-- Question 7 -->
+              <li class="flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span>ability to</span>
+                <div
+                  class="inline-flex items-center space-x-1.5"
+                  data-purpose="question-input-group"
+                >
+                  <span
+                    class="bg-carbon-layer01 border border-carbon-borderStrong text-carbon-textPrimary font-mono text-xs px-2 py-1 font-semibold"
+                    >7</span
+                  >
+                  <input
+                    aria-label="Question 7"
+                    class="carbon-text-input h-8 w-48 md:w-64 bg-carbon-layer01 border border-carbon-borderStrong px-2 text-sm text-carbon-textPrimary font-sans placeholder-transparent focus:bg-white"
+                    placeholder="Answer 7"
+                    type="text"
+                  />
+                </div>
+              </li>
+            </ul>
+          </div>
+          <!-- Section: Interview -->
+          <div class="space-y-4">
+            <h2
+              class="text-sm font-bold uppercase tracking-wider text-carbon-textPrimary border-b border-carbon-borderSubtle pb-1"
+            >
+              Interview
+            </h2>
+            <ul class="space-y-3.5 pl-2 text-sm text-carbon-textPrimary">
+              <!-- Question 8 -->
+              <li class="flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span>Interview arranged for: Thursday</span>
+                <div
+                  class="inline-flex items-center space-x-1.5"
+                  data-purpose="question-input-group"
+                >
+                  <span
+                    class="bg-carbon-layer01 border border-carbon-borderStrong text-carbon-textPrimary font-mono text-xs px-2 py-1 font-semibold"
+                    >8</span
+                  >
+                  <input
+                    aria-label="Question 8"
+                    class="carbon-text-input h-8 w-36 md:w-48 bg-carbon-layer01 border border-carbon-borderStrong px-2 text-sm text-carbon-textPrimary font-sans placeholder-transparent focus:bg-white"
+                    placeholder="Answer 8"
+                    type="text"
+                  />
+                </div>
+                <span>at 6 p.m.</span>
+              </li>
+              <li class="flex items-start">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span>Bring the names of two referees</span>
+              </li>
+              <!-- Question 9 / Samira surname -->
+              <li class="flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span>Ask for: Samira</span>
+                <div
+                  class="inline-flex items-center space-x-1.5"
+                  data-purpose="question-input-group"
+                >
+                  <span
+                    class="bg-carbon-layer01 border border-carbon-borderStrong text-carbon-textPrimary font-mono text-xs px-2 py-1 font-semibold"
+                    >9</span
+                  >
+                  <input
+                    aria-label="Question 9"
+                    class="carbon-text-input h-8 w-44 md:w-56 bg-carbon-layer01 border border-carbon-borderStrong px-2 text-sm text-carbon-textPrimary font-sans placeholder-transparent focus:bg-white"
+                    placeholder="Answer 9"
+                    type="text"
+                  />
+                </div>
+              </li>
+              <!-- Question 10 -->
+              <li class="flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-block w-2 text-carbon-textHelper mr-2 font-mono"
+                  >•</span
+                >
+                <span>Candidate phone contact verified:</span>
+                <div
+                  class="inline-flex items-center space-x-1.5"
+                  data-purpose="question-input-group"
+                >
+                  <span
+                    class="bg-carbon-layer01 border border-carbon-borderStrong text-carbon-textPrimary font-mono text-xs px-2 py-1 font-semibold"
+                    >10</span
+                  >
+                  <input
+                    aria-label="Question 10"
+                    class="carbon-text-input h-8 w-44 md:w-56 bg-carbon-layer01 border border-carbon-borderStrong px-2 text-sm text-carbon-textPrimary font-sans placeholder-transparent focus:bg-white"
+                    placeholder="Answer 10"
+                    type="text"
+                  />
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- END: MainContentArea -->
+    <!-- BEGIN: BottomNavigationPalette -->
+    <footer
+      class="h-14 bg-carbon-canvas border-t border-carbon-borderSubtle px-4 flex items-center justify-between z-20 flex-shrink-0"
+      data-purpose="exam-footer-navigation"
+    >
+      <!-- Left Flag Toggle Checkbox -->
+      <div class="flex items-center space-x-4 flex-shrink-0">
+        <label class="flex items-center space-x-2 cursor-pointer group">
+          <input
+            class="w-4 h-4 text-carbon-blue60 rounded-none border-carbon-borderStrong focus:ring-0 focus:ring-offset-0"
+            id="flag-checkbox"
+            type="checkbox"
+          />
+          <span
+            class="text-xs text-carbon-textSecondary group-hover:text-carbon-textPrimary flex items-center gap-1 select-none"
+          >
+            <svg
+              class="w-3.5 h-3.5 text-carbon-textHelper group-hover:text-carbon-warning fill-current"
+              viewbox="0 0 16 16"
+            >
+              <path d="M2 2h1.5v12H2zm2 1v6h9l-2-3 2-3H4z"></path>
+            </svg>
+            <span class="hidden sm:inline">Review</span>
+          </span>
+        </label>
+        <div class="h-4 w-px bg-carbon-borderSubtle hidden sm:block"></div>
+      </div>
+      <!-- Center: IELTS 4-Part Interactive Navigator -->
+      <div
+        class="flex items-center space-x-3 md:space-x-5 overflow-x-auto py-1 mx-2"
+        data-purpose="ielts-parts-navigator"
+      >
+        <!-- Part 1 -->
+        <div
+          class="part-group flex items-center space-x-2 flex-shrink-0"
+          data-part="1"
+        >
+          <button
+            class="part-tab text-xs font-semibold text-carbon-textPrimary hover:text-carbon-blue60 flex items-center space-x-1.5 transition-colors focus:outline-none"
+            type="button"
+          >
+            <span class="part-title">Part 1</span>
+            <span
+              class="part-status text-carbon-textHelper font-mono text-[11px] font-normal"
+              >0 of 10</span
+            >
+          </button>
+          <div class="part-tiles flex items-center space-x-1">
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-semibold bg-carbon-layer01 text-carbon-blue60 outline outline-2 outline-carbon-blue60 -outline-offset-2 transition-all"
+              data-q="1"
+            >
+              1
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="2"
+            >
+              2
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="3"
+            >
+              3
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="4"
+            >
+              4
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="5"
+            >
+              5
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="6"
+            >
+              6
+            </button>
+            <button
+              class="q-tile relative w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="7"
+            >
+              <span>7</span>
+              <span
+                class="flag-dot absolute top-0 right-0 w-2 h-2 bg-carbon-warning hidden"
+              ></span>
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="8"
+            >
+              8
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="9"
+            >
+              9
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="10"
+            >
+              10
+            </button>
+          </div>
+        </div>
+        <div class="h-4 w-px bg-carbon-borderSubtle flex-shrink-0"></div>
+        <!-- Part 2 -->
+        <div
+          class="part-group flex items-center space-x-2 flex-shrink-0"
+          data-part="2"
+        >
+          <button
+            class="part-tab text-xs font-medium text-carbon-textSecondary hover:text-carbon-textPrimary flex items-center space-x-1.5 transition-colors focus:outline-none"
+            type="button"
+          >
+            <span class="part-title">Part 2</span>
+            <span
+              class="part-status text-carbon-textHelper font-mono text-[11px] font-normal"
+              >0 of 10</span
+            >
+          </button>
+          <div class="part-tiles hidden items-center space-x-1">
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="11"
+            >
+              11
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="12"
+            >
+              12
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="13"
+            >
+              13
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="14"
+            >
+              14
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="15"
+            >
+              15
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="16"
+            >
+              16
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="17"
+            >
+              17
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="18"
+            >
+              18
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="19"
+            >
+              19
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="20"
+            >
+              20
+            </button>
+          </div>
+        </div>
+        <div class="h-4 w-px bg-carbon-borderSubtle flex-shrink-0"></div>
+        <!-- Part 3 -->
+        <div
+          class="part-group flex items-center space-x-2 flex-shrink-0"
+          data-part="3"
+        >
+          <button
+            class="part-tab text-xs font-medium text-carbon-textSecondary hover:text-carbon-textPrimary flex items-center space-x-1.5 transition-colors focus:outline-none"
+            type="button"
+          >
+            <span class="part-title">Part 3</span>
+            <span
+              class="part-status text-carbon-textHelper font-mono text-[11px] font-normal"
+              >0 of 10</span
+            >
+          </button>
+          <div class="part-tiles hidden items-center space-x-1">
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="21"
+            >
+              21
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="22"
+            >
+              22
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="23"
+            >
+              23
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="24"
+            >
+              24
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="25"
+            >
+              25
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="26"
+            >
+              26
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="27"
+            >
+              27
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="28"
+            >
+              28
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="29"
+            >
+              29
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="30"
+            >
+              30
+            </button>
+          </div>
+        </div>
+        <div class="h-4 w-px bg-carbon-borderSubtle flex-shrink-0"></div>
+        <!-- Part 4 -->
+        <div
+          class="part-group flex items-center space-x-2 flex-shrink-0"
+          data-part="4"
+        >
+          <button
+            class="part-tab text-xs font-medium text-carbon-textSecondary hover:text-carbon-textPrimary flex items-center space-x-1.5 transition-colors focus:outline-none"
+            type="button"
+          >
+            <span class="part-title">Part 4</span>
+            <span
+              class="part-status text-carbon-textHelper font-mono text-[11px] font-normal"
+              >0 of 10</span
+            >
+          </button>
+          <div class="part-tiles hidden items-center space-x-1">
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="31"
+            >
+              31
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="32"
+            >
+              32
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="33"
+            >
+              33
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="34"
+            >
+              34
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="35"
+            >
+              35
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="36"
+            >
+              36
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="37"
+            >
+              37
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="38"
+            >
+              38
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="39"
+            >
+              39
+            </button>
+            <button
+              class="q-tile w-8 h-8 flex items-center justify-center font-mono text-xs font-medium bg-carbon-layer01 text-carbon-textPrimary border border-carbon-borderSubtle hover:border-carbon-borderStrong transition-all"
+              data-q="40"
+            >
+              40
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Right Controls: Prev / Next buttons -->
+      <div class="flex items-center space-x-2 flex-shrink-0">
+        <!-- Previous Button (Carbon Secondary) -->
+        <button
+          class="h-9 px-3 sm:px-4 bg-carbon-gray80 hover:bg-carbon-gray90 text-white text-xs font-medium tracking-wide flex items-center space-x-1.5 transition-colors disabled:opacity-50"
+          disabled=""
+          id="btn-prev"
+        >
+          <svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 16 16">
+            <path
+              d="M6.7 12.7l.7-.7L3.8 8.4H15v-1H3.8l3.6-3.6-.7-.7L2 8z"
+            ></path>
+          </svg>
+          <span class="hidden sm:inline">Previous</span>
+        </button>
+        <!-- Next Button (Carbon Primary) -->
+        <button
+          class="h-9 px-4 sm:px-5 bg-carbon-blue60 hover:bg-carbon-blue70 text-white text-xs font-medium tracking-wide flex items-center space-x-1.5 transition-colors"
+          id="btn-next"
+        >
+          <span class="hidden sm:inline">Next</span>
+          <svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 16 16">
+            <path
+              d="M9.3 3.3L8.6 4l3.6 3.6H1v1h11.2L8.6 12.2l.7.7L14 8z"
+            ></path>
+          </svg>
+        </button>
+      </div>
+    </footer>
+    <!-- END: BottomNavigationPalette -->
+    <!-- JavaScript Interaction handlers -->
+    <script data-purpose="test-interaction-handlers">
+      document.addEventListener("DOMContentLoaded", () => {
+        // Focus on first input automatically as standard IELTS CD test behaviour
+        const firstInput = document.querySelector("input.carbon-text-input");
+        if (firstInput) {
+          firstInput.focus();
+        }
+
+        let currentPart = 1;
+        let currentQuestion = 1;
+        const flaggedQuestions = new Set();
+        const answeredQuestions = new Set();
+
+        const partGroups = document.querySelectorAll(".part-group");
+        const allQTiles = document.querySelectorAll(".q-tile");
+        const flagCheckbox = document.getElementById("flag-checkbox");
+        const btnPrev = document.getElementById("btn-prev");
+        const btnNext = document.getElementById("btn-next");
+
+        // Function to activate a part
+        function activatePart(partNum, targetQ = null) {
+          currentPart = partNum;
+
+          partGroups.forEach((group) => {
+            const p = parseInt(group.getAttribute("data-part"));
+            const tab = group.querySelector(".part-tab");
+            const tilesContainer = group.querySelector(".part-tiles");
+            const partTitle = group.querySelector(".part-title");
+
+            if (p === partNum) {
+              tab.classList.remove("text-carbon-textSecondary", "font-medium");
+              tab.classList.add("text-carbon-textPrimary", "font-bold");
+              tilesContainer.classList.remove("hidden");
+              tilesContainer.classList.add("flex");
+            } else {
+              tab.classList.remove("text-carbon-textPrimary", "font-bold");
+              tab.classList.add("text-carbon-textSecondary", "font-medium");
+              tilesContainer.classList.add("hidden");
+              tilesContainer.classList.remove("flex");
+            }
+          });
+
+          if (targetQ) {
+            activateQuestion(targetQ);
+          } else {
+            // default to first question of the part
+            const firstQ = (partNum - 1) * 10 + 1;
+            activateQuestion(firstQ);
+          }
+        }
+
+        // Function to activate a specific question
+        function activateQuestion(qNum) {
+          currentQuestion = qNum;
+          const requiredPart = Math.ceil(qNum / 10);
+          if (requiredPart !== currentPart) {
+            activatePart(requiredPart, qNum);
+            return;
+          }
+
+          allQTiles.forEach((tile) => {
+            const q = parseInt(tile.getAttribute("data-q"));
+            const isAnswered = answeredQuestions.has(q);
+
+            // Clear outline
+            tile.classList.remove(
+              "outline",
+              "outline-2",
+              "outline-carbon-blue60",
+              "-outline-offset-2",
+              "text-carbon-blue60",
+              "font-semibold",
+            );
+
+            if (q === currentQuestion) {
+              tile.classList.add(
+                "outline",
+                "outline-2",
+                "outline-carbon-blue60",
+                "-outline-offset-2",
+                "text-carbon-blue60",
+                "font-semibold",
+              );
+            } else {
+              tile.classList.add("font-medium");
+              if (isAnswered) {
+                tile.classList.remove(
+                  "bg-carbon-layer01",
+                  "text-carbon-textPrimary",
+                );
+                tile.classList.add(
+                  "bg-carbon-gray100",
+                  "text-white",
+                  "border-carbon-gray100",
+                );
+              } else {
+                tile.classList.remove(
+                  "bg-carbon-gray100",
+                  "text-white",
+                  "border-carbon-gray100",
+                );
+                tile.classList.add(
+                  "bg-carbon-layer01",
+                  "text-carbon-textPrimary",
+                );
+              }
+            }
+          });
+
+          // Update Flag Checkbox
+          if (flagCheckbox) {
+            flagCheckbox.checked = flaggedQuestions.has(currentQuestion);
+          }
+
+          // Update Prev / Next button states
+          if (btnPrev) btnPrev.disabled = currentQuestion === 1;
+          if (btnNext) btnNext.disabled = currentQuestion === 40;
+
+          // If question 1-10 is selected and corresponding input exists, focus it
+          if (currentQuestion <= 10) {
+            const targetInput = document.querySelector(
+              `input[aria-label="Question ${currentQuestion}"]`,
+            );
+            if (targetInput) targetInput.focus();
+          }
+        }
+
+        // Setup Part Tab click listeners
+        partGroups.forEach((group) => {
+          const tab = group.querySelector(".part-tab");
+          const p = parseInt(group.getAttribute("data-part"));
+          tab.addEventListener("click", () => {
+            if (currentPart !== p) {
+              activatePart(p);
+            }
+          });
+        });
+
+        // Setup Question tile clicks
+        allQTiles.forEach((tile) => {
+          tile.addEventListener("click", () => {
+            const q = parseInt(tile.getAttribute("data-q"));
+            activateQuestion(q);
+          });
+        });
+
+        // Handle Flag Checkbox toggle
+        if (flagCheckbox) {
+          flagCheckbox.addEventListener("change", (e) => {
+            const currentTile = document.querySelector(
+              `.q-tile[data-q="${currentQuestion}"]`,
+            );
+            if (e.target.checked) {
+              flaggedQuestions.add(currentQuestion);
+              if (currentTile) {
+                let dot = currentTile.querySelector(".flag-dot");
+                if (!dot) {
+                  dot = document.createElement("span");
+                  dot.className =
+                    "flag-dot absolute top-0 right-0 w-2 h-2 bg-carbon-warning";
+                  currentTile.classList.add("relative");
+                  currentTile.appendChild(dot);
+                }
+                dot.classList.remove("hidden");
+              }
+            } else {
+              flaggedQuestions.delete(currentQuestion);
+              if (currentTile) {
+                const dot = currentTile.querySelector(".flag-dot");
+                if (dot) dot.classList.add("hidden");
+              }
+            }
+          });
+        }
+
+        // Previous button click
+        if (btnPrev) {
+          btnPrev.addEventListener("click", () => {
+            if (currentQuestion > 1) {
+              activateQuestion(currentQuestion - 1);
+            }
+          });
+        }
+
+        // Next button click
+        if (btnNext) {
+          btnNext.addEventListener("click", () => {
+            if (currentQuestion < 40) {
+              activateQuestion(currentQuestion + 1);
+            }
+          });
+        }
+
+        // Track Part 1 text input changes to update palette preview state and counter
+        const inputs = document.querySelectorAll("input.carbon-text-input");
+        inputs.forEach((input, index) => {
+          const qNum = index + 1;
+          input.addEventListener("focus", () => {
+            activateQuestion(qNum);
+          });
+
+          input.addEventListener("input", (e) => {
+            if (e.target.value.trim() !== "") {
+              answeredQuestions.add(qNum);
+            } else {
+              answeredQuestions.delete(qNum);
+            }
+            // Update answered count for Part 1
+            const part1Count = Array.from(answeredQuestions).filter(
+              (q) => q <= 10,
+            ).length;
+            const part1Status = document.querySelector(
+              '.part-group[data-part="1"] .part-status',
+            );
+            if (part1Status) {
+              part1Status.textContent = `${part1Count} of 10`;
+            }
+
+            // Refresh question tile appearance
+            const tile = document.querySelector(`.q-tile[data-q="${qNum}"]`);
+            if (tile && qNum !== currentQuestion) {
+              if (e.target.value.trim() !== "") {
+                tile.classList.remove(
+                  "bg-carbon-layer01",
+                  "text-carbon-textPrimary",
+                );
+                tile.classList.add(
+                  "bg-carbon-gray100",
+                  "text-white",
+                  "border-carbon-gray100",
+                );
+              } else {
+                tile.classList.remove(
+                  "bg-carbon-gray100",
+                  "text-white",
+                  "border-carbon-gray100",
+                );
+                tile.classList.add(
+                  "bg-carbon-layer01",
+                  "text-carbon-textPrimary",
+                );
+              }
+            }
+          });
+        });
+
+        // Initialize
+        activatePart(1, 1);
+      });
+    </script>
+  </body>
+</html>

@@ -60,6 +60,8 @@ export type ListeningExam = {
   attemptId: number;
   testName: string;
   expiresAt: string;
+  candidateName: string;
+  candidateId: string;
   sections: ListeningExamSection[];
 };
 
@@ -76,6 +78,8 @@ export async function getListeningExam(
       testId: true,
       expiresAt: true,
       submittedAt: true,
+      userId: true,
+      user: { select: { name: true } },
       test: {
         select: {
           name: true,
@@ -131,6 +135,8 @@ export async function getListeningExam(
     attemptId: attempt.id,
     testName: attempt.test.name,
     expiresAt: attempt.expiresAt.toISOString(),
+    candidateName: attempt.user?.name ?? "Guest Candidate",
+    candidateId: String(attempt.userId ?? attempt.id).padStart(6, "0"),
     sections: attempt.test.listeningSections.map((section) => ({
       id: section.id,
       title: section.title,

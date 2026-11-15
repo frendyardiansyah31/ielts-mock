@@ -1,4 +1,4 @@
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import ExamClient from "./ExamClient";
@@ -13,6 +13,18 @@ const inter = Inter({
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+});
+
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 type AttemptPageProps = {
@@ -44,7 +56,11 @@ export default async function AttemptPage({ params }: AttemptPageProps) {
       notFound();
     }
 
-    return <ListeningExamClient exam={exam} />;
+    return (
+      <div className={`${plexSans.variable} ${plexMono.variable}`}>
+        <ListeningExamClient exam={exam} />
+      </div>
+    );
   }
 
   const attempt = await prisma.attempt.findUnique({
