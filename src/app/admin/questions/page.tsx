@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { prisma } from "@/lib/prisma";
 import QuestionForm from "./QuestionForm";
 import { createQuestion } from "./actions";

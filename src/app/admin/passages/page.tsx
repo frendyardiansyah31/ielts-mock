@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { prisma } from "@/lib/prisma";
 import PassageForm from "./PassageForm";
 import { createPassage } from "./actions";
